@@ -6,6 +6,7 @@
   <title>Start</title>
   <style>
     :root {
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
       --chip-cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23c81e3a' stroke='%23ffe38e' stroke-width='2.5'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%23fffdf7' stroke-width='1.5' stroke-dasharray='4 3'/%3E%3Ccircle cx='16' cy='16' r='5.5' fill='%23d4af37'/%3E%3C/svg%3E") 16 16, auto;
     }
 
@@ -85,29 +86,79 @@
       100% { transform: translate3d(-12px, 112vh, 0) rotate(360deg); }
     }
 
-    #start-btn {
+    .start-stage {
       position: relative;
       z-index: 1;
-      padding: 1rem 2.6rem;
+      display: grid;
+      justify-items: center;
+      gap: 1rem;
+      animation: entrancePop 520ms var(--ease) both;
+      transition: opacity 280ms var(--ease), transform 280ms var(--ease);
+    }
+
+    .start-stage.is-launching {
+      opacity: 0.85;
+      transform: scale(0.97);
+    }
+
+    @keyframes entrancePop {
+      from { opacity: 0; transform: translateY(16px) scale(0.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    #start-btn {
+      padding: 1rem 2.8rem;
       font-size: 1.2rem;
       font-weight: 800;
-      letter-spacing: 0.08em;
+      letter-spacing: 0.1em;
       text-transform: uppercase;
-      border: 1px solid rgba(255, 224, 130, 0.55);
+      border: 1px solid rgba(255, 224, 130, 0.65);
       border-radius: 14px;
       background: linear-gradient(180deg, #ffe082, #d4af37 65%, #a67c16);
       color: #161106;
-      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5), 0 0 24px rgba(212, 175, 55, 0.22);
-      transition: transform 150ms cubic-bezier(0.2, 0.8, 0.2, 1), opacity 150ms ease;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5), 0 0 24px rgba(212, 175, 55, 0.25);
+      transition: transform 200ms var(--ease), box-shadow 200ms var(--ease), filter 200ms ease, opacity 200ms ease;
     }
 
-    #start-btn:hover { transform: translateY(-2px) scale(1.02); }
-    #start-btn:active { transform: translateY(0) scale(0.98); }
+    #start-btn:hover:not(:disabled) {
+      transform: translateY(-3px) scale(1.03);
+      box-shadow: 0 18px 36px rgba(0, 0, 0, 0.6), 0 0 34px rgba(255, 227, 142, 0.42);
+      filter: brightness(1.05);
+    }
+
+    #start-btn:active:not(:disabled) {
+      transform: translateY(0) scale(0.97);
+    }
+
+    #start-btn:disabled {
+      opacity: 0.72;
+      cursor: progress;
+    }
+
+    .launch-note {
+      margin: 0;
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #ffe38e;
+      opacity: 0;
+      transform: translateY(4px);
+      transition: opacity 220ms var(--ease), transform 220ms var(--ease);
+    }
+
+    .launch-note.is-visible {
+      opacity: 0.9;
+      transform: translateY(0);
+    }
   </style>
 </head>
 <body>
   <div id="start-falling-bg" class="falling-bg" aria-hidden="true"></div>
-  <button id="start-btn" type="button">Start</button>
+  <div id="start-stage" class="start-stage">
+    <button id="start-btn" type="button">Start</button>
+    <p id="launch-note" class="launch-note">Shuffling deck...</p>
+  </div>
 
   <script>
     function populateFallingBg(containerId, count = 20) {
@@ -130,18 +181,50 @@
 
     populateFallingBg("start-falling-bg", 20);
 
-    document.getElementById("start-btn").addEventListener("click", () => {
+    const startBtn = document.getElementById("start-btn");
+    const startStage = document.getElementById("start-stage");
+    const launchNote = document.getElementById("launch-note");
+
+    startBtn.addEventListener("click", () => {
+      startBtn.disabled = true;
+      startStage.classList.add("is-launching");
+      launchNote.classList.add("is-visible");
+
       const win = window.open("about:blank", "_blank");
-      if (!win) { window.location.href = "game.html"; return; } // pop-up blocked: open normally
+      if (!win) {
+        window.location.href = "game.html";
+        return;
+      }
+
+      win.document.open();
+      win.document.write(
+        '<!DOCTYPE html><html><head><title>VCG</title><style>' +
+        'body{margin:0;height:100vh;display:grid;place-items:center;background:radial-gradient(circle at 50% 0%,#1d162b,#09070d 78%);color:#ffe38e;font-family:system-ui,sans-serif;}' +
+        '.wrap{display:grid;justify-items:center;gap:14px;animation:f 300ms ease both}' +
+        '.chip{width:54px;height:54px;border-radius:50%;border:4px dashed #ffe38e;background:radial-gradient(circle,#e11d48 58%,#9f1239 100%);animation:s 1.2s linear infinite;box-shadow:0 0 24px rgba(212,175,55,.35)}' +
+        'p{margin:0;font-weight:800;letter-spacing:.18em;text-transform:uppercase;font-size:.82rem}' +
+        '@keyframes s{to{transform:rotate(360deg)}}@keyframes f{from{opacity:0;transform:scale(.95)}to{opacity:1;transform:scale(1)}}' +
+        '</style></head><body><div class="wrap"><div class="chip"></div><p>Entering Casino...</p></div></body></html>'
+      );
+      win.document.close();
+
       fetch("game.html", { cache: "no-cache" })
         .then((r) => { if (!r.ok) throw new Error("bad response"); return r.text(); })
         .then((html) => {
-          window.VCG_SRC = html; // lets the game tab reopen itself after Log out
+          window.VCG_SRC = html;
           win.document.open();
           win.document.write(html);
           win.document.close();
+          setTimeout(() => {
+            startBtn.disabled = false;
+            startStage.classList.remove("is-launching");
+            launchNote.classList.remove("is-visible");
+          }, 400);
         })
-        .catch(() => { win.close(); window.location.href = "game.html"; });
+        .catch(() => {
+          win.close();
+          window.location.href = "game.html";
+        });
     });
   </script>
 </body>
