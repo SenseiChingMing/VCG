@@ -23,7 +23,7 @@
       --black: #141619;
       --text: #f8fafc;
       --muted: #b3b0c4;
-      --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
       --flip-ease: cubic-bezier(0.22, 1, 0.36, 1);
       --chip-cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23c81e3a' stroke='%23ffe38e' stroke-width='2.5'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%23fffdf7' stroke-width='1.5' stroke-dasharray='4 3'/%3E%3Ccircle cx='16' cy='16' r='5.5' fill='%23d4af37'/%3E%3C/svg%3E") 16 16, auto;
     }
@@ -131,6 +131,116 @@
       100% { opacity: 0; transform: translate3d(var(--tx-end), var(--ty-end), 0) rotate(var(--rot-end)) scale(0.9); }
     }
 
+    /* Loading Overlay */
+    .loading-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 300;
+      display: grid;
+      place-items: center;
+      padding: 1.5rem;
+      background:
+        radial-gradient(circle at 50% 28%, rgba(212, 175, 55, 0.22), transparent 55%),
+        radial-gradient(ellipse at 50% 50%, rgba(16, 86, 56, 0.36), transparent 65%),
+        radial-gradient(circle at 50% 0%, #1d162b, #07060b 80%);
+      opacity: 1;
+      visibility: visible;
+      transition: opacity 420ms var(--ease), visibility 420ms var(--ease), transform 420ms var(--ease);
+    }
+
+    .loading-screen.is-leaving {
+      opacity: 0;
+      visibility: hidden;
+      transform: scale(1.03);
+      pointer-events: none;
+    }
+
+    .loading-box {
+      display: grid;
+      justify-items: center;
+      gap: 0.9rem;
+      text-align: center;
+      animation: loadingBoxIn 360ms var(--ease) both;
+    }
+
+    @keyframes loadingBoxIn {
+      from { opacity: 0; transform: translateY(10px) scale(0.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .loading-chip {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      border: 4px dashed var(--gold-light);
+      background: radial-gradient(circle, var(--crimson-bright) 56%, #881337 100%);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.6), 0 0 28px rgba(212, 175, 55, 0.35);
+      display: grid;
+      place-items: center;
+      animation: chipSpinPulse 1.6s var(--ease) infinite;
+    }
+
+    .loading-chip::after {
+      content: "VCG";
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: radial-gradient(circle, var(--gold-light), var(--gold-dark));
+      color: #161106;
+      font-size: 0.66rem;
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      display: grid;
+      place-items: center;
+      border: 2px solid #161106;
+    }
+
+    @keyframes chipSpinPulse {
+      0% { transform: rotate(0deg) scale(1); }
+      50% { transform: rotate(180deg) scale(1.07); }
+      100% { transform: rotate(360deg) scale(1); }
+    }
+
+    .loading-title {
+      margin: 0;
+      font-size: 1.55rem;
+      font-weight: 900;
+      letter-spacing: 0.2em;
+      color: var(--gold-light);
+      text-shadow: 0 4px 18px rgba(0, 0, 0, 0.6);
+    }
+
+    .loading-bar {
+      width: 210px;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--border-gold);
+      overflow: hidden;
+    }
+
+    .loading-bar__fill {
+      height: 100%;
+      width: 45%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--gold-dark), var(--gold-light), var(--gold-dark));
+      animation: loadingSweep 1.15s ease-in-out infinite;
+    }
+
+    @keyframes loadingSweep {
+      0% { transform: translateX(-110%); }
+      100% { transform: translateX(250%); }
+    }
+
+    .loading-text {
+      margin: 0;
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
     header {
       position: relative;
       z-index: 20;
@@ -142,6 +252,8 @@
       padding: 0.6rem 1.3rem;
       background: rgba(9, 7, 15, 0.84);
       border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(8px);
+      transition: opacity 320ms var(--ease), transform 320ms var(--ease);
     }
 
     .brand { display: flex; align-items: center; gap: 0.75rem; min-width: 0; }
@@ -170,7 +282,7 @@
       font-size: 0.88rem;
       font-variant-numeric: tabular-nums;
       user-select: none;
-      transition: transform 150ms var(--ease), background-color 150ms var(--ease);
+      transition: transform 200ms var(--ease), background-color 200ms var(--ease), box-shadow 200ms var(--ease);
     }
 
     .chip-bar__label {
@@ -180,8 +292,11 @@
       min-width: 0;
     }
 
-    .chip-bar:hover { background: rgba(255, 215, 115, 0.16); }
-    .chip-bar.pulse { transform: scale(1.05); }
+    .chip-bar:hover {
+      background: rgba(255, 215, 115, 0.16);
+      box-shadow: 0 0 16px rgba(212, 175, 55, 0.2);
+    }
+    .chip-bar.pulse { transform: scale(1.06); }
 
     /* Lobby Bar Below Header & Far Left */
     .lobby-bar {
@@ -191,6 +306,15 @@
       display: flex;
       justify-content: flex-start;
       padding: 0.45rem 1.3rem 0;
+      opacity: 1;
+      transform: translateY(0);
+      transition: opacity 240ms var(--ease), transform 240ms var(--ease);
+    }
+
+    .lobby-bar.is-hidden-smooth {
+      opacity: 0;
+      transform: translateY(-6px);
+      pointer-events: none;
     }
 
     .btn {
@@ -204,10 +328,13 @@
       white-space: nowrap;
       background: linear-gradient(180deg, var(--gold-light), var(--gold) 65%, var(--gold-dark));
       color: #161106;
-      transition: transform 150ms var(--ease), opacity 150ms ease;
+      transition: transform 180ms var(--ease), opacity 180ms ease, background-color 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
     }
 
-    .btn:hover:not(:disabled) { transform: translateY(-2px); }
+    .btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.35);
+    }
     .btn:active:not(:disabled) { transform: translateY(0) scale(0.97); }
     .btn:disabled { opacity: 0.4; cursor: not-allowed; }
 
@@ -266,9 +393,14 @@
       font-variant-numeric: tabular-nums;
       overflow: hidden;
       text-overflow: ellipsis;
+      transition: border-color 180ms var(--ease), box-shadow 180ms var(--ease);
     }
 
-    .wager-input:focus { outline: none; border-color: var(--gold-light); }
+    .wager-input:focus {
+      outline: none;
+      border-color: var(--gold-light);
+      box-shadow: 0 0 0 3px rgba(255, 227, 142, 0.16);
+    }
 
     main {
       position: relative;
@@ -284,16 +416,25 @@
       overflow: hidden;
     }
 
-    .view { animation: fadeSlide 180ms var(--ease) both; }
+    .view {
+      animation: viewEnter 300ms var(--ease) both;
+      transition: opacity 180ms var(--ease), transform 180ms var(--ease);
+    }
 
-    @keyframes fadeSlide {
-      from { opacity: 0; transform: translateY(8px); }
-      to { opacity: 1; transform: translateY(0); }
+    .view.is-exiting {
+      opacity: 0;
+      transform: translateY(8px) scale(0.99);
+      pointer-events: none;
+    }
+
+    @keyframes viewEnter {
+      from { opacity: 0; transform: translateY(12px) scale(0.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
     }
 
     .hidden { display: none !important; }
 
-    /* Cheat Panel Drawer (Strict Bounds + Ellipsis) */
+    /* Cheat Panel Drawer */
     .cheat-panel {
       position: fixed;
       top: 58px;
@@ -313,7 +454,17 @@
       box-shadow: 0 20px 44px rgba(0, 0, 0, 0.65);
       display: grid;
       gap: 0.65rem;
-      animation: fadeSlide 160ms var(--ease) both;
+      opacity: 1;
+      transform: translateX(0) scale(1);
+      visibility: visible;
+      transition: opacity 220ms var(--ease), transform 220ms var(--ease), visibility 220ms var(--ease);
+    }
+
+    .cheat-panel.is-closed {
+      opacity: 0;
+      transform: translateX(18px) scale(0.97);
+      visibility: hidden;
+      pointer-events: none;
     }
 
     .cheat-panel__head {
@@ -430,6 +581,7 @@
       background: rgba(255, 215, 115, 0.18);
       border: 1px solid var(--border-gold);
       outline: none;
+      transition: background-color 180ms ease;
     }
 
     .lobby-slider::-webkit-slider-thumb {
@@ -441,7 +593,10 @@
       background: linear-gradient(180deg, var(--gold-light), var(--gold-dark));
       border: 2px solid #161106;
       box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+      transition: transform 160ms var(--ease);
     }
+
+    .lobby-slider::-webkit-slider-thumb:hover { transform: scale(1.12); }
 
     .lobby-slider::-moz-range-thumb {
       width: 22px;
@@ -468,14 +623,14 @@
       gap: 0.7rem;
       text-align: center;
       box-shadow: 0 12px 28px rgba(0, 0, 0, 0.42);
-      transition: transform 160ms var(--ease), border-color 160ms var(--ease), background-color 160ms var(--ease), box-shadow 160ms var(--ease);
+      transition: transform 220ms var(--ease), border-color 220ms var(--ease), background-color 220ms var(--ease), box-shadow 220ms var(--ease);
     }
 
     .game-square-btn:hover {
-      transform: translateY(-4px) scale(1.02);
+      transform: translateY(-5px) scale(1.03);
       background: var(--panel-hover);
       border-color: var(--border-gold);
-      box-shadow: 0 18px 34px rgba(0, 0, 0, 0.55), 0 0 22px rgba(212, 175, 55, 0.18);
+      box-shadow: 0 18px 34px rgba(0, 0, 0, 0.55), 0 0 24px rgba(212, 175, 55, 0.22);
     }
 
     .game-square-btn:active { transform: translateY(-1px) scale(0.98); }
@@ -496,7 +651,7 @@
       font-weight: 800;
       box-shadow: 0 6px 14px rgba(0, 0, 0, 0.45);
       will-change: transform;
-      transition: transform 220ms var(--ease);
+      transition: transform 240ms var(--ease);
     }
     .ak-card--ace { transform: rotate(-10deg) translateX(6px); }
     .ak-card--king { transform: rotate(10deg) translateX(-6px); }
@@ -684,13 +839,20 @@
       position: fixed;
       inset: 0;
       background: rgba(5, 4, 10, 0.78);
+      backdrop-filter: blur(6px);
       display: grid;
       place-items: center;
       padding: 1rem;
       z-index: 50;
-      transition: opacity 160ms var(--ease);
+      opacity: 1;
+      visibility: visible;
+      transition: opacity 260ms var(--ease), visibility 260ms var(--ease);
     }
-    .modal-backdrop.closing { opacity: 0; pointer-events: none; }
+    .modal-backdrop.closing {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
     .modal {
       background: linear-gradient(180deg, #1f1933, #120f1e);
       border: 1px solid var(--border-gold);
@@ -702,10 +864,15 @@
       display: grid;
       gap: 0.9rem;
       box-shadow: 0 24px 54px rgba(0, 0, 0, 0.65);
-      animation: modalPop 180ms var(--ease) both;
+      animation: modalPop 280ms var(--ease) both;
+      transition: transform 240ms var(--ease), opacity 240ms var(--ease);
+    }
+    .modal-backdrop.closing .modal {
+      transform: scale(0.94) translateY(8px);
+      opacity: 0;
     }
     @keyframes modalPop {
-      from { opacity: 0; transform: scale(0.96) translateY(8px); }
+      from { opacity: 0; transform: scale(0.94) translateY(12px); }
       to { opacity: 1; transform: scale(1) translateY(0); }
     }
     .modal h2, .modal p { margin: 0; }
@@ -713,7 +880,7 @@
     .modal p { color: var(--muted); line-height: 1.45; }
     .modal strong { color: var(--gold-light); }
 
-    /* Casino Table (Compact to Fit 100vh) */
+    /* Casino Table */
     .table-panel {
       background: radial-gradient(ellipse at 50% 35%, rgba(16, 94, 62, 0.36), rgba(13, 11, 22, 0.92) 76%);
       border: 1px solid var(--border-gold);
@@ -748,12 +915,12 @@
       width: 58px;
       height: 80px;
       perspective: 800px;
-      animation: dealCard 180ms var(--ease) both;
-      transition: transform 140ms var(--ease);
+      animation: dealCard 240ms var(--ease) both;
+      transition: transform 160ms var(--ease);
     }
     .card:hover { transform: translateY(-4px); }
     @keyframes dealCard {
-      from { opacity: 0; transform: translateY(-10px) scale(0.96); }
+      from { opacity: 0; transform: translateY(-12px) scale(0.94); }
       to { opacity: 1; transform: translateY(0) scale(1); }
     }
     .card__inner {
@@ -855,7 +1022,7 @@
       place-items: center;
       font-size: 2.1rem;
       box-shadow: inset 0 6px 14px rgba(0, 0, 0, 0.55), 0 8px 18px rgba(0, 0, 0, 0.4);
-      transition: transform 140ms var(--ease);
+      transition: transform 160ms var(--ease);
     }
     .slot-reel.is-spinning { animation: reelPulse 120ms linear infinite alternate; }
     @keyframes reelPulse { from { transform: translateY(-3px); } to { transform: translateY(3px); } }
@@ -978,7 +1145,7 @@
       gap: 1px;
       font-weight: 900;
       user-select: none;
-      animation: dealCard 170ms var(--ease) both;
+      animation: dealCard 180ms var(--ease) both;
       transition: transform 140ms var(--ease), outline-color 140ms var(--ease);
     }
 
@@ -1032,7 +1199,19 @@
     .mj-tile--meld .mj-tile__glyph { font-size: 0.68rem; }
     .mj-tile--meld .mj-tile__sub { font-size: 0.44rem; }
 
-    .controls { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0.45rem; }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: 0.45rem;
+      animation: fadeControlIn 200ms var(--ease) both;
+    }
+
+    @keyframes fadeControlIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
 
     .status-banner {
       text-align: center;
@@ -1046,6 +1225,7 @@
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
+      transition: background-color 200ms ease, border-color 200ms ease, color 200ms ease;
     }
 
     .rules-panel {
@@ -1073,73 +1253,229 @@
       display: grid;
       gap: 0.1rem;
     }
+
     .acct { display: flex; align-items: center; gap: 0.6rem; min-width: 0; }
     .user-tag {
       font-weight: 700; font-size: 0.85rem; color: var(--gold-light);
       max-width: 140px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+      transition: color 200ms ease;
     }
+
+    /* Smooth Login Backdrop & Card Transitions */
     .auth-backdrop {
-      position: fixed; inset: 0; z-index: 200; display: grid; place-items: center; padding: 1rem;
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      display: grid;
+      place-items: center;
+      padding: 1rem;
       background:
         radial-gradient(circle at 50% 25%, rgba(212, 175, 55, 0.2), transparent 55%),
         radial-gradient(ellipse at 50% 48%, rgba(16, 86, 56, 0.34), transparent 64%),
         radial-gradient(circle at 50% 0%, #1d162b, #09070d 78%);
+      opacity: 1;
+      visibility: visible;
+      transition: opacity 380ms var(--ease), visibility 380ms var(--ease), backdrop-filter 380ms var(--ease);
     }
+
+    .auth-backdrop.is-authenticated {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
     .auth-card {
-      width: min(380px, 100%); padding: 1.5rem 1.4rem 1.2rem; border-radius: 16px; display: grid; gap: 0.75rem;
-      background: var(--panel); border: 1px solid var(--border-gold);
+      width: min(380px, 100%);
+      padding: 1.5rem 1.4rem 1.2rem;
+      border-radius: 16px;
+      display: grid;
+      gap: 0.75rem;
+      background: var(--panel);
+      border: 1px solid var(--border-gold);
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6), 0 0 28px rgba(212, 175, 55, 0.16);
+      opacity: 0;
+      transform: translateY(16px) scale(0.96);
+      transition: opacity 320ms var(--ease), transform 320ms var(--ease);
     }
-    .auth-card h2 { margin: 0; text-align: center; color: var(--gold-light); letter-spacing: 0.04em; }
-    .auth-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 0.4rem; }
-    .auth-tabs .btn.active { background: linear-gradient(180deg, #ffe082, #d4af37); color: #161106; border-color: transparent; }
-    .auth-card label { display: grid; gap: 0.3rem; font-size: 0.82rem; color: var(--muted); font-weight: 600; }
+
+    .auth-card.is-ready {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    .auth-backdrop.is-authenticated .auth-card {
+      opacity: 0;
+      transform: translateY(-14px) scale(0.96);
+    }
+
+    .auth-card h2 {
+      margin: 0;
+      text-align: center;
+      color: var(--gold-light);
+      letter-spacing: 0.04em;
+      transition: opacity 160ms ease;
+    }
+
+    .auth-tabs {
+      position: relative;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.4rem;
+      padding: 0.22rem;
+      border-radius: 11px;
+      background: rgba(8, 7, 14, 0.65);
+      border: 1px solid var(--border);
+    }
+
+    .auth-tab-pill {
+      position: absolute;
+      top: 0.22rem;
+      bottom: 0.22rem;
+      left: 0.22rem;
+      width: calc(50% - 0.32rem);
+      border-radius: 8px;
+      background: linear-gradient(180deg, #ffe082, #d4af37);
+      transition: transform 240ms var(--ease);
+      z-index: 0;
+    }
+
+    .auth-tabs.is-register .auth-tab-pill {
+      transform: translateX(calc(100% + 0.2rem));
+    }
+
+    .auth-tabs .btn {
+      position: relative;
+      z-index: 1;
+      background: transparent;
+      border-color: transparent;
+      color: var(--muted);
+      box-shadow: none !important;
+      transform: none !important;
+      transition: color 200ms var(--ease);
+    }
+
+    .auth-tabs .btn.active {
+      color: #161106;
+    }
+
+    .auth-card label {
+      display: grid;
+      gap: 0.3rem;
+      font-size: 0.82rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .auth-confirm-wrap {
+      display: grid;
+      grid-template-rows: 0fr;
+      opacity: 0;
+      transition: grid-template-rows 260ms var(--ease), opacity 220ms var(--ease), margin 260ms var(--ease);
+      margin-top: -0.35rem;
+    }
+
+    .auth-confirm-wrap.is-open {
+      grid-template-rows: 1fr;
+      opacity: 1;
+      margin-top: 0;
+    }
+
+    .auth-confirm-inner {
+      overflow: hidden;
+      padding: 2px 0;
+    }
+
     .auth-card input {
-      padding: 0.6rem 0.75rem; border-radius: 10px; font-size: 1rem; color: var(--text);
-      background: rgba(255, 255, 255, 0.06); border: 1px solid var(--border-gold); outline: none;
+      width: 100%;
+      padding: 0.6rem 0.75rem;
+      border-radius: 10px;
+      font-size: 1rem;
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border-gold);
+      outline: none;
+      transition: border-color 180ms var(--ease), background-color 180ms var(--ease), box-shadow 180ms var(--ease);
     }
-    .auth-card input:focus { border-color: var(--gold-light); }
-    .auth-msg { margin: 0; min-height: 1.1em; font-size: 0.85rem; color: #fb7185; text-align: center; }
-    .auth-note { margin: 0; font-size: 0.72rem; color: var(--muted); text-align: center; }
+
+    .auth-card input:focus {
+      border-color: var(--gold-light);
+      background: rgba(255, 255, 255, 0.09);
+      box-shadow: 0 0 0 3px rgba(255, 227, 142, 0.16);
+    }
+
+    .auth-msg {
+      margin: 0;
+      min-height: 1.1em;
+      font-size: 0.85rem;
+      color: #fb7185;
+      text-align: center;
+      transition: opacity 180ms ease;
+    }
+
+    .auth-note {
+      margin: 0;
+      font-size: 0.72rem;
+      color: var(--muted);
+      text-align: center;
+    }
   </style>
 </head>
 <body>
   <div id="vcg-falling-bg" class="falling-bg" aria-hidden="true"></div>
 
+  <!-- LOADING SCREEN -->
+  <div id="loading-screen" class="loading-screen" role="status" aria-live="polite">
+    <div class="loading-box">
+      <div class="loading-chip" aria-hidden="true"></div>
+      <h1 class="loading-title">VCG</h1>
+      <div class="loading-bar" aria-hidden="true">
+        <div class="loading-bar__fill"></div>
+      </div>
+      <p id="loading-text" class="loading-text">Connecting to the casino...</p>
+    </div>
+  </div>
+
+  <!-- LOGIN / REGISTER OVERLAY -->
   <div id="auth-backdrop" class="auth-backdrop">
     <div id="auth-card" class="auth-card" role="dialog" aria-label="Account">
       <h2 id="auth-title">Welcome back</h2>
-      <div class="auth-tabs">
+      <div id="auth-tabs" class="auth-tabs">
+        <div class="auth-tab-pill" aria-hidden="true"></div>
         <button type="button" id="tab-login" class="btn btn--ghost active">Log in</button>
         <button type="button" id="tab-register" class="btn btn--ghost">Create account</button>
       </div>
       <label>Username<input id="auth-user" maxlength="16" autocomplete="username" spellcheck="false" /></label>
       <label>Password<input id="auth-pass" type="password" autocomplete="current-password" /></label>
-      <label id="auth-confirm-wrap" class="hidden">Confirm password<input id="auth-pass2" type="password" autocomplete="new-password" /></label>
+      <div id="auth-confirm-wrap" class="auth-confirm-wrap">
+        <div class="auth-confirm-inner">
+          <label>Confirm password<input id="auth-pass2" type="password" autocomplete="new-password" /></label>
+        </div>
+      </div>
       <p id="auth-msg" class="auth-msg" role="alert"></p>
       <button id="auth-submit" class="btn" type="button">Log in</button>
       <p class="auth-note">Your account and chips are saved online.</p>
     </div>
   </div>
+
   <header>
     <div class="brand">
       <span class="brand__tag">Vegas Card Games</span>
     </div>
     <div class="acct">
-    <span id="user-tag" class="user-tag"></span>
-    <div class="chip-bar" id="chip-bar" title="Click for a cash burst">
-      <span class="chip-bar__label">Chips: $<span id="chip-balance">0</span></span>
-      <button id="refill-btn" class="btn btn--ghost hidden" type="button">+$500</button>
-    </div>
-    <button id="logout-btn" class="btn btn--ghost" type="button">Log out</button>
+      <span id="user-tag" class="user-tag"></span>
+      <div class="chip-bar" id="chip-bar" title="Click for a cash burst">
+        <span class="chip-bar__label">Chips: $<span id="chip-balance">0</span></span>
+        <button id="refill-btn" class="btn btn--ghost hidden" type="button">+$500</button>
+      </div>
+      <button id="logout-btn" class="btn btn--ghost" type="button">Log out</button>
     </div>
   </header>
 
-  <div id="lobby-bar" class="lobby-bar hidden">
+  <div id="lobby-bar" class="lobby-bar hidden is-hidden-smooth">
     <button id="home-btn" class="btn btn--ghost" type="button">Lobby</button>
   </div>
 
-  <aside id="cheat-panel" class="cheat-panel hidden" aria-label="Cheat Panel">
+  <aside id="cheat-panel" class="cheat-panel is-closed" aria-label="Cheat Panel">
     <div class="cheat-panel__head">
       <h2 class="cheat-panel__title">Cheat Panel</h2>
       <button class="btn btn--ghost" type="button" onclick="toggleCheatPanel(false)">Close</button>
@@ -1517,6 +1853,41 @@
   </main>
 
   <script>
+    // --- LOADING SCREEN CONTROLLER ---
+    const loadingStart = performance.now();
+    let loadingDismissed = false;
+
+    function setLoadingText(text) {
+      const el = document.getElementById("loading-text");
+      if (el) el.textContent = text;
+    }
+
+    function hideLoadingScreen(callback) {
+      const screen = document.getElementById("loading-screen");
+      if (!screen || loadingDismissed) {
+        if (callback) callback();
+        return;
+      }
+      loadingDismissed = true;
+      const elapsed = performance.now() - loadingStart;
+      const wait = Math.max(0, 620 - elapsed);
+      setTimeout(() => {
+        screen.classList.add("is-leaving");
+        setTimeout(() => {
+          screen.classList.add("hidden");
+          if (callback) callback();
+        }, 420);
+      }, wait);
+    }
+
+    function showLoadingScreen(text = "Entering table...") {
+      const screen = document.getElementById("loading-screen");
+      if (!screen) return;
+      loadingDismissed = false;
+      setLoadingText(text);
+      screen.classList.remove("hidden", "is-leaving");
+    }
+
     (function spawnVcgFallingBg() {
       const container = document.getElementById("vcg-falling-bg");
       if (!container) return;
@@ -1547,7 +1918,7 @@
       if (maxScroll > 0) sliderEl.value = Math.round((lobbyEl.scrollLeft / maxScroll) * 100);
     });
 
-    // --- CHIP BAR MONEY SPIT BURST (PURELY VISUAL) ---
+    // --- CHIP BAR MONEY SPIT BURST ---
     document.getElementById("chip-bar").addEventListener("click", (e) => {
       if (e.target && e.target.id === "refill-btn") return;
       const rect = e.currentTarget.getBoundingClientRect();
@@ -1584,7 +1955,7 @@
 
     let chips = 0;
 
-    // --- ACCOUNT SAVE (Firebase, via window.vcgCloud) ---
+    // --- ACCOUNT SAVE ---
     const LAST_USER_KEY = "vcg_last_user";
     window.VCG_USER = null;
     let saveTimer = null, pendingExtra = {};
@@ -1636,11 +2007,11 @@
       if (chips !== prev) {
         const bar = document.getElementById("chip-bar");
         bar.classList.add("pulse");
-        setTimeout(() => bar.classList.remove("pulse"), 150);
+        setTimeout(() => bar.classList.remove("pulse"), 180);
       }
     }
 
-    // --- CHEAT CODE LISTENER (Up Up Down Down Left Right Left Right) ---
+    // --- CHEAT CODE LISTENER ---
     const KONAMI_ARROWS = [
       "ArrowUp", "ArrowUp",
       "ArrowDown", "ArrowDown",
@@ -1652,8 +2023,8 @@
     function toggleCheatPanel(forceState) {
       const panel = document.getElementById("cheat-panel");
       if (!panel) return;
-      const nextHidden = typeof forceState === "boolean" ? !forceState : !panel.classList.contains("hidden");
-      panel.classList.toggle("hidden", nextHidden);
+      const shouldOpen = typeof forceState === "boolean" ? forceState : panel.classList.contains("is-closed");
+      panel.classList.toggle("is-closed", !shouldOpen);
     }
 
     document.addEventListener("keydown", (event) => {
@@ -1811,23 +2182,24 @@
       saveProgress({ claimed: true });
       const modal = document.getElementById("claim-modal");
       modal.classList.add("closing");
-      setTimeout(() => modal.classList.add("hidden"), 160);
+      setTimeout(() => modal.classList.add("hidden"), 260);
     });
 
     document.getElementById("refill-btn").addEventListener("click", () => {
       updateChips(chips + 500);
     });
 
-    // --- LOGIN (Firebase) ---
+    // --- LOGIN & SMOOTH TRANSITIONS ---
     const $a = (id) => document.getElementById(id);
     let authMode = "login", authBusy = false;
 
     function setAuthMode(mode) {
       authMode = mode;
       const reg = mode === "register";
+      $a("auth-tabs").classList.toggle("is-register", reg);
       $a("tab-login").classList.toggle("active", !reg);
       $a("tab-register").classList.toggle("active", reg);
-      $a("auth-confirm-wrap").classList.toggle("hidden", !reg);
+      $a("auth-confirm-wrap").classList.toggle("is-open", reg);
       $a("auth-title").textContent = reg ? "Join the Table" : "Welcome back";
       $a("auth-submit").textContent = reg ? "Create account" : "Log in";
       $a("auth-pass").autocomplete = reg ? "new-password" : "current-password";
@@ -1835,12 +2207,17 @@
     }
 
     function showAuthCard(msg) {
-      $a("auth-card").style.visibility = "visible";
+      const card = $a("auth-card");
       if (msg) $a("auth-msg").textContent = msg;
       let last = "";
       try { last = localStorage.getItem(LAST_USER_KEY) || ""; } catch (e) {}
       $a("auth-user").value = last;
-      ($a("auth-user").value ? $a("auth-pass") : $a("auth-user")).focus();
+      requestAnimationFrame(() => {
+        card.classList.add("is-ready");
+        setTimeout(() => {
+          ($a("auth-user").value ? $a("auth-pass") : $a("auth-user")).focus();
+        }, 120);
+      });
     }
 
     function beginSession(res) {
@@ -1851,78 +2228,138 @@
         $a("claim-modal").classList.add("hidden");
       }
       window.VCG_USER = res.name;
-      $a("auth-backdrop").classList.add("hidden");
+
+      const backdrop = $a("auth-backdrop");
+      backdrop.classList.add("is-authenticated");
+      setTimeout(() => backdrop.classList.add("hidden"), 380);
+
+      // Re-trigger home entrance animation smoothly
+      const homeView = document.getElementById("view-home");
+      if (homeView && !homeView.classList.contains("hidden")) {
+        homeView.style.animation = "none";
+        void homeView.offsetWidth;
+        homeView.style.animation = "";
+      }
     }
 
     async function submitAuth() {
       if (authBusy) return;
       const msg = $a("auth-msg");
+      const submitBtn = $a("auth-submit");
       const name = $a("auth-user").value.trim();
       const pass = $a("auth-pass").value;
       if (!/^[A-Za-z0-9_]{3,16}$/.test(name)) { msg.textContent = "Username: 3-16 letters, numbers or underscores."; return; }
       if (pass.length < 6) { msg.textContent = "Password must be at least 6 characters."; return; }
       if (authMode === "register" && pass !== $a("auth-pass2").value) { msg.textContent = "Passwords don't match."; return; }
       if (!window.vcgCloud) { msg.textContent = "Still connecting. Try again in a second."; return; }
-      authBusy = true; $a("auth-submit").disabled = true; msg.textContent = "";
+
+      authBusy = true;
+      submitBtn.disabled = true;
+      submitBtn.textContent = authMode === "register" ? "Creating account..." : "Signing in...";
+      msg.textContent = "";
+
       try {
-        const res = authMode === "register" ? await window.vcgCloud.register(name, pass) : await window.vcgCloud.login(name, pass);
+        const res = authMode === "register"
+          ? await window.vcgCloud.register(name, pass)
+          : await window.vcgCloud.login(name, pass);
         try { localStorage.setItem(LAST_USER_KEY, res.name); } catch (e) {}
         beginSession(res);
       } catch (e) {
         msg.textContent = window.vcgCloud.friendlyError(e);
+        submitBtn.textContent = authMode === "register" ? "Create account" : "Log in";
       } finally {
-        authBusy = false; $a("auth-submit").disabled = false;
+        authBusy = false;
+        submitBtn.disabled = false;
       }
     }
 
-    // called by the Firebase module once it knows whether you are already logged in
-    window.vcgOnSignedIn = (res) => beginSession(res);
-    window.vcgOnSignedOut = (errMsg) => { setAuthMode("login"); showAuthCard(errMsg); };
+    window.vcgOnSignedIn = (res) => {
+      setLoadingText("Welcome back, " + res.name + "...");
+      beginSession(res);
+      hideLoadingScreen();
+    };
+
+    window.vcgOnSignedOut = (errMsg) => {
+      setAuthMode("login");
+      hideLoadingScreen(() => showAuthCard(errMsg));
+    };
 
     $a("tab-login").addEventListener("click", () => setAuthMode("login"));
     $a("tab-register").addEventListener("click", () => setAuthMode("register"));
     $a("auth-submit").addEventListener("click", submitAuth);
     $a("auth-backdrop").addEventListener("keydown", (e) => { if (e.key === "Enter") submitAuth(); });
+
     $a("logout-btn").addEventListener("click", async () => {
       flushSave();
+      showLoadingScreen("Saving & signing out...");
       try { await window.vcgCloud.logout(); } catch (e) {}
-      // opened from the start page's Start button? then it has a copy of the page to reopen from
+
       let srcHtml = null, starter = null;
       try { starter = window.opener; srcHtml = starter && starter.VCG_SRC; } catch (e) {}
-      if (!srcHtml) { location.reload(); return; }
-      // an about:blank tab can't be reloaded, so open a fresh one and close this one
-      const w = window.open("about:blank", "_blank");
-      if (w) {
-        w.opener = starter;
-        w.document.open();
-        w.document.write(srcHtml);
-        w.document.close();
-        window.close();
-      } else {
-        document.body.innerHTML = '<p style="color:#ffe38e;font:700 1.2rem system-ui;text-align:center;margin:30vh 1rem 0">Logged out and saved. Press Start on the main page to log in again.</p>';
-      }
+      setTimeout(() => {
+        if (!srcHtml) { location.reload(); return; }
+        const w = window.open("about:blank", "_blank");
+        if (w) {
+          w.opener = starter;
+          w.document.open();
+          w.document.write(srcHtml);
+          w.document.close();
+          window.close();
+        } else {
+          document.body.innerHTML = '<p style="color:#ffe38e;font:700 1.2rem system-ui;text-align:center;margin:30vh 1rem 0">Logged out and saved. Press Start on the main page to log in again.</p>';
+        }
+      }, 360);
     });
 
-    // hide the form until Firebase answers; show it with an error if Firebase can't be reached
-    $a("auth-card").style.visibility = "hidden";
     setTimeout(() => {
-      if (!window.vcgCloud) { setAuthMode("login"); showAuthCard("Couldn't reach the login service. Check your connection and refresh."); }
+      if (!window.vcgCloud) {
+        setAuthMode("login");
+        hideLoadingScreen(() => showAuthCard("Couldn't reach the login service. Check your connection and refresh."));
+      }
     }, 6000);
 
+    // --- SMOOTH VIEW SWITCHING ---
+    const ALL_VIEWS = ["home", "blackjack", "holdem", "roulette", "slots", "bingo", "mahjong"];
+    let currentView = "home";
+    let viewSwitching = false;
+
+    function switchView(targetName) {
+      if (viewSwitching || currentView === targetName) return;
+      viewSwitching = true;
+
+      const oldEl = document.getElementById("view-" + currentView);
+      const newEl = document.getElementById("view-" + targetName);
+      const lobbyBar = document.getElementById("lobby-bar");
+
+      if (oldEl) oldEl.classList.add("is-exiting");
+
+      if (targetName === "home") {
+        lobbyBar.classList.add("is-hidden-smooth");
+        setTimeout(() => lobbyBar.classList.add("hidden"), 220);
+      } else {
+        lobbyBar.classList.remove("hidden");
+        requestAnimationFrame(() => lobbyBar.classList.remove("is-hidden-smooth"));
+      }
+
+      setTimeout(() => {
+        ALL_VIEWS.forEach((v) => {
+          const el = document.getElementById("view-" + v);
+          if (!el) return;
+          el.classList.remove("is-exiting");
+          el.classList.toggle("hidden", v !== targetName);
+        });
+        currentView = targetName;
+        viewSwitching = false;
+      }, 170);
+    }
+
     function openGame(name) {
-      ["home", "blackjack", "holdem", "roulette", "slots", "bingo", "mahjong"].forEach((v) => {
-        document.getElementById("view-" + v).classList.toggle("hidden", v !== name);
-      });
-      document.getElementById("lobby-bar").classList.remove("hidden");
+      switchView(name);
     }
 
     document.getElementById("home-btn").addEventListener("click", () => {
       if (bg.autoTimer) { clearInterval(bg.autoTimer); bg.autoTimer = null; }
-      ["blackjack", "holdem", "roulette", "slots", "bingo", "mahjong"].forEach((v) => {
-        document.getElementById("view-" + v).classList.add("hidden");
-      });
-      document.getElementById("view-home").classList.remove("hidden");
-      document.getElementById("lobby-bar").classList.add("hidden");
+      switchView("home");
     });
 
     function createDeck() {
@@ -2926,78 +3363,80 @@
     }
   </script>
 
-<script>
-(async () => {
-  const V = "https://www.gstatic.com/firebasejs/10.12.2/";
-  const [{ initializeApp }, { getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut }, { getFirestore, doc, getDoc, setDoc }] = await Promise.all([
-    import(V + "firebase-app.js"), import(V + "firebase-auth.js"), import(V + "firebase-firestore.js")
-  ]);
+  <script>
+  (async () => {
+    const V = "https://www.gstatic.com/firebasejs/10.12.2/";
+    const [{ initializeApp }, { getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut }, { getFirestore, doc, getDoc, setDoc }] = await Promise.all([
+      import(V + "firebase-app.js"), import(V + "firebase-auth.js"), import(V + "firebase-firestore.js")
+    ]);
 
-  const firebaseConfig = {
-    apiKey: "AIzaSyDNH1bxyoM8e36lCwgBezi1983o8MRLLnA",
-    authDomain: "vcghub-86baf.firebaseapp.com",
-    projectId: "vcghub-86baf",
-    storageBucket: "vcghub-86baf.firebasestorage.app",
-    messagingSenderId: "510624640646",
-    appId: "1:510624640646:web:3abe07c61e7012bd5a2b07"
-  };
+    const firebaseConfig = {
+      apiKey: "AIzaSyDNH1bxyoM8e36lCwgBezi1983o8MRLLnA",
+      authDomain: "vcghub-86baf.firebaseapp.com",
+      projectId: "vcghub-86baf",
+      storageBucket: "vcghub-86baf.firebasestorage.app",
+      messagingSenderId: "510624640646",
+      appId: "1:510624640646:web:3abe07c61e7012bd5a2b07"
+    };
 
-  const app = initializeApp(firebaseConfig);
-  const auth = getAuth(app);
-  const db = getFirestore(app);
-  const emailFor = (name) => name.toLowerCase() + "@vcg.game";
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    const emailFor = (name) => name.toLowerCase() + "@vcg.game";
 
-  async function loadProfile(user, fallbackName) {
-    const ref = doc(db, "players", user.uid);
-    const snap = await getDoc(ref);
-    if (snap.exists()) {
-      const d = snap.data();
-      return { name: d.name || fallbackName || user.email.split("@")[0], profile: { chips: d.chips || 0, claimed: !!d.claimed } };
-    }
-    const name = fallbackName || user.email.split("@")[0];
-    await setDoc(ref, { name, chips: 0, claimed: false });
-    return { name, profile: { chips: 0, claimed: false } };
-  }
-
-  window.vcgCloud = {
-    async register(name, pass) {
-      const cred = await createUserWithEmailAndPassword(auth, emailFor(name), pass);
-      await setDoc(doc(db, "players", cred.user.uid), { name, chips: 0, claimed: false });
+    async function loadProfile(user, fallbackName) {
+      const ref = doc(db, "players", user.uid);
+      const snap = await getDoc(ref);
+      if (snap.exists()) {
+        const d = snap.data();
+        return { name: d.name || fallbackName || user.email.split("@")[0], profile: { chips: d.chips || 0, claimed: !!d.claimed } };
+      }
+      const name = fallbackName || user.email.split("@")[0];
+      await setDoc(ref, { name, chips: 0, claimed: false });
       return { name, profile: { chips: 0, claimed: false } };
-    },
-    async login(name, pass) {
-      const cred = await signInWithEmailAndPassword(auth, emailFor(name), pass);
-      return loadProfile(cred.user, name);
-    },
-    async logout() { await signOut(auth); },
-    saveProfile(data) {
-      if (!auth.currentUser) return;
-      setDoc(doc(db, "players", auth.currentUser.uid), Object.assign({}, data, { updated: Date.now() }), { merge: true })
-        .then(() => window.vcgSaveStatus && window.vcgSaveStatus(true))
-        .catch((e) => { console.error("Save failed", e); window.vcgSaveStatus && window.vcgSaveStatus(false); });
-    },
-    friendlyError(e) {
-      const c = (e && e.code) || "";
-      if (c === "auth/email-already-in-use") return "That username is taken.";
-      if (c === "auth/invalid-credential" || c === "auth/wrong-password" || c === "auth/user-not-found" || c === "auth/invalid-login-credentials") return "Wrong username or password.";
-      if (c === "auth/too-many-requests") return "Too many tries. Wait a minute and try again.";
-      if (c === "auth/operation-not-allowed") return "Email/Password login isn't turned on in Firebase yet.";
-      if (c === "auth/network-request-failed") return "Network problem. Check your connection.";
-      if (c === "permission-denied" || c === "failed-precondition" || c === "unavailable") return "Couldn't reach the database. Check that Firestore is created and its rules are published.";
-      return "Something went wrong (" + (c || "unknown") + ").";
     }
-  };
 
-  // Restore a saved login on page load (first answer only; later changes are handled by the buttons)
-  let first = true;
-  onAuthStateChanged(auth, async (user) => {
-    if (!first) return;
-    first = false;
-    if (!user) { window.vcgOnSignedOut(); return; }
-    try { window.vcgOnSignedIn(await loadProfile(user)); }
-    catch (e) { window.vcgOnSignedOut(window.vcgCloud.friendlyError(e)); }
+    window.vcgCloud = {
+      async register(name, pass) {
+        const cred = await createUserWithEmailAndPassword(auth, emailFor(name), pass);
+        await setDoc(doc(db, "players", cred.user.uid), { name, chips: 0, claimed: false });
+        return { name, profile: { chips: 0, claimed: false } };
+      },
+      async login(name, pass) {
+        const cred = await signInWithEmailAndPassword(auth, emailFor(name), pass);
+        return loadProfile(cred.user, name);
+      },
+      async logout() { await signOut(auth); },
+      saveProfile(data) {
+        if (!auth.currentUser) return;
+        setDoc(doc(db, "players", auth.currentUser.uid), Object.assign({}, data, { updated: Date.now() }), { merge: true })
+          .then(() => window.vcgSaveStatus && window.vcgSaveStatus(true))
+          .catch((e) => { console.error("Save failed", e); window.vcgSaveStatus && window.vcgSaveStatus(false); });
+      },
+      friendlyError(e) {
+        const c = (e && e.code) || "";
+        if (c === "auth/email-already-in-use") return "That username is taken.";
+        if (c === "auth/invalid-credential" || c === "auth/wrong-password" || c === "auth/user-not-found" || c === "auth/invalid-login-credentials") return "Wrong username or password.";
+        if (c === "auth/too-many-requests") return "Too many tries. Wait a minute and try again.";
+        if (c === "auth/operation-not-allowed") return "Email/Password login isn't turned on in Firebase yet.";
+        if (c === "auth/network-request-failed") return "Network problem. Check your connection.";
+        if (c === "permission-denied" || c === "failed-precondition" || c === "unavailable") return "Couldn't reach the database. Check that Firestore is created and its rules are published.";
+        return "Something went wrong (" + (c || "unknown") + ").";
+      }
+    };
+
+    let first = true;
+    onAuthStateChanged(auth, async (user) => {
+      if (!first) return;
+      first = false;
+      if (!user) { window.vcgOnSignedOut(); return; }
+      try { window.vcgOnSignedIn(await loadProfile(user)); }
+      catch (e) { window.vcgOnSignedOut(window.vcgCloud.friendlyError(e)); }
+    });
+  })().catch((e) => {
+    console.error("Firebase failed to load", e);
+    window.vcgOnSignedOut && window.vcgOnSignedOut("Could not load login service.");
   });
-})().catch((e) => console.error("Firebase failed to load", e));
-</script>
+  </script>
 </body>
 </html>
