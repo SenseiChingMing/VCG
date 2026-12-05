@@ -1,0 +1,2 @@
+# VCG
+Vegas Card Games
