@@ -1588,7 +1588,10 @@
     .vg-lamp { animation: vgLamp 7s infinite; }
     .vg-roll { transform-origin: 930px 505px; animation: vgRoll var(--s) linear infinite; animation-delay: var(--dl); }
     .vg-roll.away { animation-direction: reverse; }
-    .vg-signsvg { position: absolute; right: 2.5vw; top: 7vh; height: 100vh; width: auto; filter: drop-shadow(0 0 16px rgba(255, 227, 142, 0.3)); }
+    :root { --side: clamp(190px, 17vw, 320px); }
+    .vg-signwrap { position: absolute; right: 2vw; top: 7vh; bottom: 0; width: var(--side); display: flex; flex-direction: column; align-items: center; filter: drop-shadow(0 0 16px rgba(255, 227, 142, 0.3)); }
+    .vg-signsvg { width: 100%; height: auto; flex: none; }
+    .vg-pole { flex: 1; width: 4.4%; min-width: 9px; margin-top: -3%; background: linear-gradient(90deg, #3a3548, #7d7890, #2a2636); }
     .vg-bulb { fill: #fff3b0; animation: vgBulb 1.2s steps(2, end) infinite; }
     .vg-car { position: absolute; bottom: -1vh; height: 66vh; width: auto; left: 50%; transform: translateX(-50%); }
     .vg-tl { animation: vgTail 1.3s ease-in-out infinite; }
@@ -1599,8 +1602,7 @@
     @keyframes vgBulb { 0% { opacity: 1; } 100% { opacity: 0.15; } }
     @keyframes vgTail { 0%, 40% { opacity: 1; } 50%, 90% { opacity: 0.1; } 100% { opacity: 1; } }
     @keyframes vgRoll { from { transform: translate(0, 0) scale(0.05); opacity: 0; } 8% { opacity: 1; } to { transform: translate(var(--dx), var(--dy)) scale(1.5); opacity: 1; } }
-    @media (min-width: 1100px) { .vg-car { left: calc((100vw - 400px) / 2); } }
-    @media (max-width: 1099px) { .vg-signsvg { display: none; } }
+    @media (max-width: 1099px) { .vg-signwrap { display: none; } }
     @media (prefers-reduced-motion: reduce) { .vegas-scene * { animation: none !important; } }
 
     /* ===== Cursive font ===== */
@@ -1615,10 +1617,10 @@
     /* ===== Leaderboard (right column) ===== */
     #view-home { max-height: calc(100vh - 90px); overflow-y: auto; scrollbar-width: none; }
     #view-home::-webkit-scrollbar { display: none; }
-    .leaderboard { position: fixed; right: 2.5vw; top: 29vh; width: 330px; z-index: 3; padding: 0.7rem 0.9rem 0.8rem; border-radius: 14px; background: rgba(14, 11, 24, 0.88); border: 1px solid var(--border-gold); box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55); backdrop-filter: blur(4px); }
-    .leaderboard__title { margin: 0 0 0.4rem; text-align: center; color: var(--gold-light); font-size: 1.3rem; }
-    .leaderboard__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.1rem; }
-    .leaderboard__list li { display: flex; gap: 0.5rem; align-items: center; padding: 0.16rem 0.45rem; border-radius: 8px; font-size: 1.02rem; }
+    .leaderboard { position: fixed; left: 2.5vw; top: 22vh; width: var(--side); z-index: 3; padding: 0.7rem 0.9rem 0.8rem; border-radius: 14px; background: rgba(14, 11, 24, 0.88); border: 1px solid var(--border-gold); box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55); backdrop-filter: blur(4px); }
+    .leaderboard__title { margin: 0 0 0.4rem; text-align: center; color: var(--gold-light); font-size: 1.1rem; white-space: nowrap; }
+    .leaderboard__list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.1rem; }
+    .leaderboard__list li { min-width: 0; display: flex; gap: 0.5rem; align-items: center; padding: 0.16rem 0.45rem; border-radius: 8px; font-size: 0.88rem; }
     .leaderboard__list li.is-me { background: rgba(255, 227, 142, 0.16); }
     .lb-rank { width: 1.4rem; color: var(--gold); font-weight: 700; }
     .leaderboard__list li:nth-child(1) .lb-rank { color: #ffd700; }
@@ -1627,11 +1629,8 @@
     .lb-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .lb-chips { color: var(--gold-light); font-variant-numeric: tabular-nums; }
     .lb-empty { color: var(--muted); }
-    @media (min-width: 1100px) {
-      main { max-width: none; width: min(980px, calc(100vw - 400px)); margin-left: calc((100vw - 400px - min(980px, calc(100vw - 400px))) / 2); margin-right: auto; }
-    }
     @media (max-width: 1099px) {
-      .leaderboard { right: 50%; transform: translateX(50%); top: auto; bottom: 10px; width: min(520px, 94vw); max-height: 170px; overflow: auto; }
+      .leaderboard { left: 50%; right: auto; transform: translateX(-50%); top: auto; bottom: 10px; width: min(520px, 94vw); max-height: 170px; overflow: auto; }
       .leaderboard__list { grid-template-columns: 1fr 1fr; column-gap: 1rem; }
     }
     @media (max-width: 520px) { .leaderboard__list { grid-template-columns: 1fr; } }
@@ -1665,6 +1664,35 @@
     html.no-scene .vegas-scene { display: none; }
     html.no-fall .falling-bg { display: none; }
     html.plain-font body, html.plain-font button, html.plain-font input, html.plain-font select { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+
+
+    /* ===== Home: centered, enlarged, arrow-scrolled lobby ===== */
+    :root { --gz: 1.5; }
+    @media (min-width: 1500px) and (min-height: 850px) { :root { --gz: 1.75; } }
+    @media (min-width: 1800px) and (min-height: 950px) { :root { --gz: 2.05; } }
+    @media (max-height: 720px) { :root { --gz: 1.25; } }
+    @media (max-width: 1099px) { :root { --gz: 1.2; } }
+    @media (min-width: 1100px) { body.on-home main { max-width: none; padding-left: calc(var(--side) + 3.5vw); padding-right: calc(var(--side) + 3.5vw); } }
+    #view-home { width: 100%; max-width: 1200px; margin: 0 auto; }
+    .home-hero { padding: 1rem 1rem 1.2rem; margin-bottom: 1.2rem; }
+    .home-hero__kicker { font-size: 1rem; }
+    .home-hero__title { font-size: clamp(3.6rem, 9vw, 6.6rem); }
+    .home-hero__sub { font-size: 1.2rem; max-width: 560px; }
+    .lobby-wrap { position: relative; }
+    .square-lobby { gap: 1.4rem; padding: 0.9rem 0.4rem 1rem; }
+    .game-square-btn { zoom: var(--gz); }
+    .lobby-edge { position: absolute; top: 0; bottom: 0; width: clamp(60px, 8%, 100px); z-index: 5; display: grid; place-items: center; border: 0; padding: 0; opacity: 0; transition: opacity 180ms var(--ease); }
+    .lobby-edge--l { left: 0; background: linear-gradient(90deg, rgba(0, 0, 0, 0.6), transparent); }
+    .lobby-edge--r { right: 0; background: linear-gradient(270deg, rgba(0, 0, 0, 0.6), transparent); }
+    .lobby-edge:hover, .lobby-edge:focus-visible { opacity: 1; }
+    .lobby-edge.is-off { display: none; }
+    .lobby-arrow { width: 3rem; height: 3rem; border-radius: 50%; display: grid; place-items: center; font-size: 2.2rem; line-height: 1; padding-bottom: 0.2rem; color: #161106; background: linear-gradient(180deg, #ffe082, #d4af37); box-shadow: 0 6px 16px rgba(0, 0, 0, 0.6); }
+    @media (hover: none) { .lobby-edge { opacity: 0.9; } }
+
+    /* ===== Panels: red square close button + settings window ===== */
+    .panel-x { flex: none; width: 1.8rem; height: 1.8rem; padding: 0; border-radius: 6px; border: 1px solid #fca5a5; background: linear-gradient(180deg, #ef4444, #b91c1c); color: #fff; font-size: 1.2rem; line-height: 1; font-weight: 900; display: grid; place-items: center; }
+    .panel-x:hover { filter: brightness(1.2); }
+    #settings-panel { right: auto; left: calc(50% - 215px); top: 90px; width: min(430px, calc(100vw - 32px)); }
 
     /* ===== Roulette ===== */
     #view-roulette { max-height: calc(100vh - 100px); overflow-y: auto; scrollbar-width: none; }
@@ -1750,13 +1778,13 @@
   <button id="settings-btn" class="btn btn--ghost gear-btn" type="button" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.14 12.94c.04-.31.06-.63.06-.94s-.02-.63-.06-.94l2.03-1.58a.5.5 0 0 0 .12-.64l-1.92-3.32a.5.5 0 0 0-.6-.22l-2.39.96a7 7 0 0 0-1.62-.94l-.36-2.54a.5.5 0 0 0-.5-.42h-3.84a.5.5 0 0 0-.5.42l-.36 2.54c-.59.24-1.13.56-1.62.94l-2.39-.96a.5.5 0 0 0-.6.22L2.7 8.84a.5.5 0 0 0 .12.64l2.03 1.58c-.04.31-.07.63-.07.94s.02.63.06.94l-2.03 1.58a.5.5 0 0 0-.12.64l1.92 3.32c.12.22.37.3.6.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.26.42.5.42h3.84c.24 0 .45-.18.5-.42l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.09.48 0 .6-.22l1.92-3.32a.5.5 0 0 0-.12-.64l-2.01-1.58zM12 15.6A3.6 3.6 0 1 1 12 8.4a3.6 3.6 0 0 1 0 7.2z"/></svg></button>
 
   <div id="lobby-bar" class="lobby-bar hidden is-hidden-smooth">
-    <button id="home-btn" class="btn btn--ghost" type="button">Lobby</button>
+    <button id="home-btn" class="btn btn--ghost" type="button">&larr; Back</button>
   </div>
 
   <aside id="cheat-panel" class="cheat-panel is-closed" aria-label="Cheat Panel">
     <div class="cheat-panel__head">
       <h2 class="cheat-panel__title">Cheat Panel</h2>
-      <button class="btn btn--ghost" type="button" onclick="toggleCheatPanel(false)">Close</button>
+      <button class="panel-x" type="button" aria-label="Close cheat panel" onclick="toggleCheatPanel(false)">&times;</button>
     </div>
 
     <div class="cheat-group">
@@ -1834,6 +1862,36 @@
     <div id="cheat-status" class="cheat-status">Code: ↑ ↑ ↓ ↓ ← → ← →</div>
   </aside>
 
+  <aside id="settings-panel" class="cheat-panel settings-win is-closed" aria-label="Settings">
+    <div class="cheat-panel__head">
+      <h2 class="cheat-panel__title">Settings</h2>
+      <button class="panel-x" type="button" aria-label="Close settings" onclick="toggleSettingsPanel(false)">&times;</button>
+    </div>
+    <p id="set-user" class="settings-sub"></p>
+    <div class="set-group">
+      <h3>Display</h3>
+      <label class="set-row"><span>Brightness</span><input id="set-brightness" type="range" min="30" max="100" step="1" /><output id="out-brightness"></output></label>
+      <label class="set-row"><span>Cursive font</span><input id="set-font" class="set-toggle" type="checkbox" /></label>
+      <label class="set-row"><span>Night city background</span><input id="set-scene" class="set-toggle" type="checkbox" /></label>
+      <label class="set-row"><span>Animated lights and traffic</span><input id="set-anim" class="set-toggle" type="checkbox" /></label>
+      <label class="set-row"><span>Falling chips and cash</span><input id="set-falling" class="set-toggle" type="checkbox" /></label>
+      <label class="set-row"><span>Show leaderboard</span><input id="set-lb" class="set-toggle" type="checkbox" /></label>
+    </div>
+    <div class="set-group">
+      <h3>Sound</h3>
+      <label class="set-row"><span>Volume</span><input id="set-volume" type="range" min="0" max="100" step="1" /><output id="out-volume"></output></label>
+      <label class="set-row"><span>Sound effects (cards, chips, wins)</span><input id="set-sfx" class="set-toggle" type="checkbox" /></label>
+      <label class="set-row"><span>Button clicks</span><input id="set-clicks" class="set-toggle" type="checkbox" /></label>
+      <label class="set-row"><span>City night ambience</span><input id="set-ambient" class="set-toggle" type="checkbox" /></label>
+      <div class="set-row"><span>Try it out</span><button id="set-test" class="btn btn--ghost" type="button">Play test sounds</button></div>
+    </div>
+    <div class="set-group set-danger">
+      <h3>Danger zone</h3>
+      <div class="set-danger-row"><p>Wipe account: sets your chips back to zero and brings back the $1,000 welcome bonus.</p><button id="wipe-btn" class="btn btn--danger" type="button">Wipe account</button></div>
+      <div class="set-danger-row"><p>Delete account: permanently removes your account and all of its progress.</p><button id="delete-btn" class="btn btn--danger" type="button">Delete account</button></div>
+    </div>
+  </aside>
+
   <div id="confirm-modal" class="modal-backdrop hidden">
     <div class="modal" role="dialog" aria-label="Confirm">
       <h2 id="cf-title"></h2>
@@ -1858,9 +1916,11 @@
       <div class="home-hero">
         <p class="home-hero__kicker">Casino Floor</p>
         <h1 class="home-hero__title">VCG</h1>
-        <p class="home-hero__sub">Select a table, use the slider below to browse, and play.</p>
+        <p class="home-hero__sub">Pick a table and take a seat.</p>
       </div>
-      <div id="square-lobby" class="square-lobby">
+      <div class="lobby-wrap">
+        <button id="lobby-left" class="lobby-edge lobby-edge--l is-off" type="button" aria-label="Scroll games left"><span class="lobby-arrow">&lsaquo;</span></button>
+        <div id="square-lobby" class="square-lobby">
         <button class="game-square-btn" type="button" onclick="openGame('blackjack')">
           <div class="ak-preview" aria-hidden="true">
             <div class="ak-card ak-card--ace">
@@ -1941,39 +2001,7 @@
           <span class="game-square-btn__title">Mahjong</span>
         </button>
       </div>
-
-      <div class="lobby-slider-wrap">
-        <input id="lobby-slider" class="lobby-slider" type="range" min="0" max="100" value="0" aria-label="Scroll games" />
-      </div>
-    </section>
-
-    <!-- SETTINGS VIEW -->
-    <section id="view-settings" class="view hidden">
-      <div class="table-panel settings-panel">
-        <h2 class="settings-title">Settings</h2>
-        <p id="set-user" class="settings-sub"></p>
-        <div class="set-group">
-          <h3>Display</h3>
-          <label class="set-row"><span>Brightness</span><input id="set-brightness" type="range" min="30" max="100" step="1" /><output id="out-brightness"></output></label>
-          <label class="set-row"><span>Cursive font</span><input id="set-font" class="set-toggle" type="checkbox" /></label>
-          <label class="set-row"><span>Night city background</span><input id="set-scene" class="set-toggle" type="checkbox" /></label>
-          <label class="set-row"><span>Animated lights and traffic</span><input id="set-anim" class="set-toggle" type="checkbox" /></label>
-          <label class="set-row"><span>Falling chips and cash</span><input id="set-falling" class="set-toggle" type="checkbox" /></label>
-          <label class="set-row"><span>Show leaderboard</span><input id="set-lb" class="set-toggle" type="checkbox" /></label>
-        </div>
-        <div class="set-group">
-          <h3>Sound</h3>
-          <label class="set-row"><span>Volume</span><input id="set-volume" type="range" min="0" max="100" step="1" /><output id="out-volume"></output></label>
-          <label class="set-row"><span>Sound effects (cards, chips, wins)</span><input id="set-sfx" class="set-toggle" type="checkbox" /></label>
-          <label class="set-row"><span>Button clicks</span><input id="set-clicks" class="set-toggle" type="checkbox" /></label>
-          <label class="set-row"><span>City night ambience</span><input id="set-ambient" class="set-toggle" type="checkbox" /></label>
-          <div class="set-row"><span>Try it out</span><button id="set-test" class="btn btn--ghost" type="button">Play test sounds</button></div>
-        </div>
-        <div class="set-group set-danger">
-          <h3>Danger zone</h3>
-          <div class="set-danger-row"><p>Wipe account: sets your chips back to zero and brings back the $1,000 welcome bonus.</p><button id="wipe-btn" class="btn btn--danger" type="button">Wipe account</button></div>
-          <div class="set-danger-row"><p>Delete account: permanently removes your account and all of its progress.</p><button id="delete-btn" class="btn btn--danger" type="button">Delete account</button></div>
-        </div>
+        <button id="lobby-right" class="lobby-edge lobby-edge--r" type="button" aria-label="Scroll games right"><span class="lobby-arrow">&rsaquo;</span></button>
       </div>
     </section>
 
@@ -2124,8 +2152,6 @@
         <div class="controls">
           <button id="rl-pick-red" class="btn btn--danger is-selected" type="button" onclick="rlSelect('red')">Red (2x)</button>
           <button id="rl-pick-black" class="btn btn--dark" type="button" onclick="rlSelect('black')">Black (2x)</button>
-          <button id="rl-pick-green" class="btn btn--green" type="button" onclick="rlSelect('green')">Green 0 (36x)</button>
-          <input id="rl-number-bet" class="wager-input" type="number" min="0" max="36" step="1" placeholder="0-36 (36x)" aria-label="Specific roulette number" oninput="rlSelect('number')" />
         </div>
         <div class="controls">
           <button class="btn btn--ghost" type="button" onclick="rlSpin(25)">Spin $25</button>
@@ -2138,9 +2164,9 @@
         <div class="rules-panel">
           <h3 class="rules-panel__title">Roulette Rules</h3>
           <ul class="rules-panel__list">
-            <li>Choose Red or Black (non-zero numbers) for a 2x payout, or pick Green 0 or an exact number 0–36 for a 36x payout.</li>
+            <li>Choose Red or Black (non-zero numbers) for a 2x payout, or tap an exact number on the table (0 included) for a 36x payout.</li>
             <li>Enter a wager or hit All In and spin the wheel to see where the result lands.</li>
-            <li>Landing on 0 loses Red and Black bets unless you bet on Green 0 or number 0.</li>
+            <li>Landing on 0 loses Red and Black bets unless you bet on number 0.</li>
           </ul>
         </div>
       </div>
@@ -2308,17 +2334,19 @@
       }
     })();
 
-    // --- LOBBY HORIZONTAL SLIDER SYNC ---
+    // --- LOBBY ARROWS (hover an edge, click to slide the whole row) ---
     const lobbyEl = document.getElementById("square-lobby");
-    const sliderEl = document.getElementById("lobby-slider");
-    sliderEl.addEventListener("input", () => {
-      const maxScroll = lobbyEl.scrollWidth - lobbyEl.clientWidth;
-      if (maxScroll > 0) lobbyEl.scrollLeft = (sliderEl.value / 100) * maxScroll;
-    });
-    lobbyEl.addEventListener("scroll", () => {
-      const maxScroll = lobbyEl.scrollWidth - lobbyEl.clientWidth;
-      if (maxScroll > 0) sliderEl.value = Math.round((lobbyEl.scrollLeft / maxScroll) * 100);
-    });
+    const lobbyL = document.getElementById("lobby-left"), lobbyR = document.getElementById("lobby-right");
+    function lobbyArrows() {
+      const max = lobbyEl.scrollWidth - lobbyEl.clientWidth;
+      lobbyL.classList.toggle("is-off", lobbyEl.scrollLeft < 4 || max <= 0);
+      lobbyR.classList.toggle("is-off", lobbyEl.scrollLeft > max - 4 || max <= 0);
+    }
+    lobbyL.addEventListener("click", () => lobbyEl.scrollBy({ left: -lobbyEl.clientWidth * 0.9, behavior: "smooth" }));
+    lobbyR.addEventListener("click", () => lobbyEl.scrollBy({ left: lobbyEl.clientWidth * 0.9, behavior: "smooth" }));
+    lobbyEl.addEventListener("scroll", lobbyArrows);
+    window.addEventListener("resize", lobbyArrows);
+    setTimeout(lobbyArrows, 300); setTimeout(lobbyArrows, 1500);
 
     // --- CHIP BAR MONEY SPIT BURST ---
     document.getElementById("chip-bar").addEventListener("click", (e) => {
@@ -2735,7 +2763,7 @@
     }, 6000);
 
     // --- SMOOTH VIEW SWITCHING ---
-    const ALL_VIEWS = ["home", "blackjack", "war", "holdem", "roulette", "slots", "bingo", "mahjong", "settings"];
+    const ALL_VIEWS = ["home", "blackjack", "war", "holdem", "roulette", "slots", "bingo", "mahjong"];
     let currentView = "home";
     let viewSwitching = false;
 
@@ -3492,7 +3520,7 @@
     // --- ROULETTE (canvas wheel with a white ball) ---
     const RL_ORDER = [0, 32, 15, 19, 4, 21, 2, 25, 17, 34, 6, 27, 13, 36, 11, 30, 8, 23, 10, 5, 24, 16, 33, 1, 20, 14, 31, 9, 22, 18, 29, 7, 28, 12, 35, 3, 26];
     const RL_SIZE = 250, RL_TAU = Math.PI * 2;
-    let rl = { pick: "red", spinning: false, wheel: 0, ball: -Math.PI / 2, ballR: 0.87, history: [] };
+    let rl = { pick: "red", number: null, spinning: false, wheel: 0, ball: -Math.PI / 2, ballR: 0.87, history: [] };
     const rlColorOf = (n) => n === 0 ? "green" : (RED_NUMS.has(n) ? "red" : "black");
     const rlCanvas = document.getElementById("rl-canvas");
     const rlCtx = rlCanvas.getContext("2d");
@@ -3570,16 +3598,16 @@
       grid.addEventListener("click", (e) => {
         const b = e.target.closest(".rl-cell");
         if (!b) return;
-        document.getElementById("rl-number-bet").value = b.dataset.n;
+        rl.number = Number(b.dataset.n);
         rlSelect("number");
+        if (!rl.spinning) document.getElementById("rl-status").textContent = "Betting on number " + rl.number + " (36x). Pick a spin amount.";
       });
     }
 
     function rlSelect(type) {
       rl.pick = type;
-      ["red", "black", "green"].forEach((t) => document.getElementById("rl-pick-" + t).classList.toggle("is-selected", type === t));
-      const val = document.getElementById("rl-number-bet").value;
-      document.querySelectorAll("#rl-grid .rl-cell").forEach((b) => b.classList.toggle("is-picked", type === "number" && b.dataset.n === String(Number(val))));
+      ["red", "black"].forEach((t) => document.getElementById("rl-pick-" + t).classList.toggle("is-selected", type === t));
+      document.querySelectorAll("#rl-grid .rl-cell").forEach((b) => b.classList.toggle("is-picked", type === "number" && Number(b.dataset.n) === rl.number));
     }
 
     function rlRenderHistory() {
@@ -3608,9 +3636,9 @@
       }
       let targetNum = null;
       if (rl.pick === "number") {
-        targetNum = Number(document.getElementById("rl-number-bet").value);
-        if (!Number.isInteger(targetNum) || targetNum < 0 || targetNum > 36) {
-          document.getElementById("rl-status").textContent = "Enter a valid number from 0 to 36.";
+        targetNum = rl.number;
+        if (!Number.isInteger(targetNum)) {
+          document.getElementById("rl-status").textContent = "Tap a number on the table first.";
           return;
         }
       }
@@ -4233,14 +4261,17 @@
     }
     function lbSync() {
       const home = document.getElementById("view-home");
-      document.getElementById("leaderboard").classList.toggle("hidden", !home || home.classList.contains("hidden") || (typeof VS !== "undefined" && !VS.lb));
+      const onHome = !!home && !home.classList.contains("hidden");
+      document.body.classList.toggle("on-home", onHome);
+      document.getElementById("leaderboard").classList.toggle("hidden", !onHome || (typeof VS !== "undefined" && !VS.lb));
+      if (onHome) setTimeout(lobbyArrows, 350);
     }
     new MutationObserver(() => { lbSync(); lbRefresh(); }).observe(document.getElementById("view-home"), { attributes: true, attributeFilter: ["class"] });
     setInterval(lbRefresh, 20000);
 
-    // ----- Draggable cheat panel (drag the top bar) -----
-    (function () {
-      const p = document.getElementById("cheat-panel"), h = p.querySelector(".cheat-panel__head");
+    // ----- Draggable panels (hold and drag the top bar) -----
+    function makeDraggable(panelId) {
+      const p = document.getElementById(panelId), h = p.querySelector(".cheat-panel__head");
       let d = null;
       h.addEventListener("pointerdown", (e) => {
         if (e.target.closest("button")) return;
@@ -4260,7 +4291,9 @@
       const end = () => { d = null; p.classList.remove("is-dragging"); };
       h.addEventListener("pointerup", end);
       h.addEventListener("pointercancel", end);
-    })();
+    }
+    makeDraggable("cheat-panel");
+    makeDraggable("settings-panel");
 
     (function buildVegasScene() {
       const root = document.getElementById("vegas-bg");
@@ -4329,14 +4362,13 @@
       for (let i = 0; i <= 16; i++) { const x = 12 + 336 * i / 16; bulbs += bulb(x, 30, i) + bulb(x, 152, i + 1); }
       for (let j = 1; j < 5; j++) { const y = 30 + 122 * j / 5; bulbs += bulb(12, y, j) + bulb(348, y, j + 1); }
       const T = `text-anchor="middle" font-family="Georgia,'Times New Roman',serif" font-weight="700"`;
-      const sign = `<svg class="vg-signsvg" viewBox="0 0 360 760" aria-hidden="true"><defs><linearGradient id="vgPole" x1="0" x2="1"><stop offset="0" stop-color="#3a3548"/><stop offset=".5" stop-color="#7d7890"/><stop offset="1" stop-color="#2a2636"/></linearGradient><filter id="vgGlow"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
-        <rect x="172" y="154" width="16" height="610" fill="url(#vgPole)"/><rect x="160" y="150" width="40" height="14" rx="4" fill="#4a4560"/>
+      const sign = `<div class="vg-signwrap"><svg class="vg-signsvg" viewBox="0 0 360 170" aria-hidden="true"><defs><filter id="vgGlow"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
         <rect x="8" y="24" width="344" height="132" rx="26" fill="#0b2a35" stroke="#fff" stroke-width="4"/>
         <rect x="20" y="36" width="320" height="108" rx="18" fill="none" stroke="#ffe38e" stroke-width="1.6" stroke-dasharray="6 5"/>
         <text x="180" y="74" ${T} font-size="34" font-style="italic" fill="#ff5a73" textLength="200" lengthAdjust="spacingAndGlyphs" filter="url(#vgGlow)">Welcome To</text>
         <text x="180" y="113" ${T} font-size="30" fill="#fff" textLength="270" lengthAdjust="spacingAndGlyphs">Fabulous Las Vegas</text>
         <text x="180" y="134" ${T} font-size="13" fill="#ffe38e" textLength="84" lengthAdjust="spacingAndGlyphs">NEVADA</text>
-        <polygon class="vg-bulb" points="180,0 185,13 199,13 188,21 192,34 180,26 168,34 172,21 161,13 175,13"/>${bulbs}</svg>`;
+        <polygon class="vg-bulb" points="180,0 185,13 199,13 188,21 192,34 180,26 168,34 172,21 161,13 175,13"/>${bulbs}</svg><div class="vg-pole"></div></div>`;
       // ---- Parked car, seen from behind ----
       const car = `<svg class="vg-car" viewBox="0 0 700 560" aria-hidden="true"><defs>
         <linearGradient id="vgcBody" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a3350"/><stop offset=".45" stop-color="#151a2e"/><stop offset="1" stop-color="#080a14"/></linearGradient>
@@ -4484,12 +4516,19 @@
       slSpin = function (b) { const before = chips; _ss(b); if (chips < before) snd("slots"); };
     })();
 
-    // gear button
+    // gear button + settings window
+    function toggleSettingsPanel(force) {
+      const p = $a("settings-panel");
+      const open = typeof force === "boolean" ? force : p.classList.contains("is-closed");
+      $a("set-user").textContent = window.VCG_USER ? "Signed in as " + window.VCG_USER : "";
+      p.classList.toggle("is-closed", !open);
+    }
     (function () {
       const h = document.querySelector("header"), g = $a("settings-btn");
       const put = () => { g.style.top = (h.offsetHeight + 7) + "px"; };
       put(); new ResizeObserver(put).observe(h);
-      g.addEventListener("click", () => { $a("set-user").textContent = window.VCG_USER ? "Signed in as " + window.VCG_USER : ""; switchView("settings"); });
+      g.addEventListener("click", () => toggleSettingsPanel());
+      document.addEventListener("keydown", (e) => { if (e.key === "Escape") toggleSettingsPanel(false); });
     })();
 
     // confirm popup + wipe / delete
