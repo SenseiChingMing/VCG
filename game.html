@@ -1578,9 +1578,89 @@
       color: var(--muted);
       text-align: center;
     }
+
+    /* ===== Vegas night scene (background) ===== */
+    .vegas-scene { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+    .vg-glow { position: absolute; left: 0; right: 0; bottom: 7vh; height: 42vh; background: radial-gradient(ellipse at 50% 100%, rgba(255, 45, 149, 0.24), transparent 66%); }
+    .vg-skyline { position: absolute; left: 0; right: 0; bottom: 7vh; height: 34vh; display: flex; align-items: flex-end; justify-content: space-around; opacity: 0.9; }
+    .vg-b { position: relative; flex: none; background: linear-gradient(180deg, #1b1533, #0b0817); }
+    .vg-b::before { content: ""; position: absolute; left: 0; right: 0; top: -3px; height: 3px; background: var(--c); box-shadow: 0 0 14px 4px var(--c); animation: vgBlink 2.6s ease-in-out infinite; animation-delay: var(--d); }
+    .vg-win, .vg-win::after { position: absolute; inset: 7% 12% 8%; background-color: #ffd978; background-size: 9px 12px;
+      background-image: linear-gradient(90deg, transparent 0 55%, #0b0817 55% 100%), linear-gradient(0deg, transparent 0 50%, #0b0817 50% 100%);
+      opacity: 0.5; animation: vgTwinkle 3.4s ease-in-out infinite; animation-delay: var(--d); }
+    .vg-win::after { content: ""; inset: 0; background-color: #8be9fd; background-position: 4px 5px; animation-duration: 4.7s; animation-delay: calc(var(--d) * -1.7); opacity: 0.3; }
+    .vg-sign { position: absolute; left: 14%; right: 14%; top: 9%; height: 5px; border-radius: 3px; background: var(--c); box-shadow: 0 0 10px var(--c); animation: vgBlink 1.5s steps(2, end) infinite; animation-delay: var(--d); }
+    .vg-tower::after { content: ""; position: absolute; left: 50%; top: -22px; width: 26px; height: 18px; margin-left: -13px; border-radius: 50%; background: #1b1533; box-shadow: 0 0 10px var(--c); }
+    .vg-pyramid { position: absolute; right: 8%; bottom: 7vh; width: 15vw; height: 19vh; clip-path: polygon(50% 0, 100% 100%, 0 100%); background: linear-gradient(180deg, #2c5a78, #0d1a2a); }
+    .vg-beam { position: absolute; right: calc(8% + 7.5vw - 3px); bottom: calc(7vh + 19vh); width: 6px; height: 60vh; background: linear-gradient(0deg, rgba(190, 240, 255, 0.85), transparent); filter: blur(2px); animation: vgBeam 3s ease-in-out infinite; }
+    .vg-sign-svg { position: absolute; left: 2.5%; bottom: calc(7vh - 4px); height: 38vh; min-height: 200px; filter: drop-shadow(0 0 14px rgba(255, 227, 142, 0.35)); }
+    .vg-bulb { fill: #fff3b0; animation: vgBulb 1.2s steps(2, end) infinite; }
+    .vg-road { position: absolute; left: 0; right: 0; bottom: 0; height: 7vh; min-height: 40px; background: linear-gradient(180deg, #14101f, #07050c); border-top: 2px solid rgba(255, 227, 142, 0.25); }
+    .vg-road::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 2px; background: repeating-linear-gradient(90deg, rgba(255, 227, 142, 0.7) 0 22px, transparent 22px 44px); }
+    .vg-car { position: absolute; width: 44px; height: 15px; border-radius: 7px 10px 4px 4px; background: var(--car); animation: vgDriveR var(--s) linear infinite; animation-delay: var(--dl); }
+    .vg-car::before { content: ""; position: absolute; left: 11px; top: -6px; width: 20px; height: 8px; border-radius: 6px 8px 0 0; background: var(--car); filter: brightness(1.25); }
+    .vg-car::after { content: ""; position: absolute; right: -2px; top: 5px; width: 8px; height: 5px; border-radius: 50%; background: #fff6b0; box-shadow: 14px 0 20px 7px rgba(255, 246, 176, 0.4), -46px 0 0 -1px #ff3b4e; }
+    .vg-car.l { animation-name: vgDriveL; }
+    @keyframes vgDriveR { from { transform: translateX(-120px); } to { transform: translateX(calc(100vw + 120px)); } }
+    @keyframes vgDriveL { from { transform: translateX(calc(100vw + 120px)) scaleX(-1); } to { transform: translateX(-120px) scaleX(-1); } }
+    @keyframes vgTwinkle { 0%, 100% { opacity: 0.28; } 50% { opacity: 0.8; } }
+    @keyframes vgBlink { 0%, 100% { opacity: 0.35; } 50% { opacity: 1; } }
+    @keyframes vgBulb { 0% { opacity: 1; } 100% { opacity: 0.15; } }
+    @keyframes vgBeam { 0%, 100% { opacity: 0.35; } 50% { opacity: 0.9; } }
+    @media (prefers-reduced-motion: reduce) { .vegas-scene * { animation: none !important; } }
+
+    /* ===== Cursive font ===== */
+    body, button, input, select, textarea { font-family: "Lobster Two", "Segoe Script", "Brush Script MT", cursive, system-ui, sans-serif; }
+    .btn, h1, h2, h3, .status-banner, [class*="__title"], [class*="__label"], [class*="__kicker"], [class*="__sub"] { text-transform: none !important; letter-spacing: 0.03em !important; }
+
+    /* ===== Draggable cheat panel ===== */
+    .cheat-panel__head { cursor: grab; touch-action: none; user-select: none; }
+    .cheat-panel.is-dragging { transition: none; }
+    .cheat-panel.is-dragging .cheat-panel__head { cursor: grabbing; }
+
+    /* ===== Leaderboard ===== */
+    #view-home { max-height: calc(100vh - 90px); overflow-y: auto; scrollbar-width: none; }
+    #view-home::-webkit-scrollbar { display: none; }
+    .leaderboard { margin: 0.7rem auto 0; width: min(560px, 100%); padding: 0.6rem 0.9rem 0.7rem; border-radius: 14px; background: var(--panel); border: 1px solid var(--border-gold); box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45); }
+    .leaderboard__title { margin: 0 0 0.4rem; text-align: center; color: var(--gold-light); font-size: 1.25rem; }
+    .leaderboard__list { list-style: none; margin: 0; padding: 0; columns: 2; column-gap: 1.2rem; }
+    .leaderboard__list li { display: flex; gap: 0.45rem; align-items: center; padding: 0.14rem 0.4rem; border-radius: 8px; font-size: 1rem; break-inside: avoid; }
+    .leaderboard__list li.is-me { background: rgba(255, 227, 142, 0.16); }
+    .lb-rank { width: 1.3rem; color: var(--gold); font-weight: 700; }
+    .leaderboard__list li:nth-child(1) .lb-rank { color: #ffd700; }
+    .leaderboard__list li:nth-child(2) .lb-rank { color: #d9dee6; }
+    .leaderboard__list li:nth-child(3) .lb-rank { color: #d99a5b; }
+    .lb-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .lb-chips { color: var(--gold-light); font-variant-numeric: tabular-nums; }
+    .lb-empty { color: var(--muted); grid-column: 1 / -1; }
+    @media (max-width: 520px) { .leaderboard__list { columns: 1; } }
+
+    /* ===== Roulette ===== */
+    #view-roulette { max-height: calc(100vh - 100px); overflow-y: auto; scrollbar-width: none; }
+    #view-roulette::-webkit-scrollbar { display: none; }
+    .roulette-stage { display: grid; justify-items: center; gap: 0.35rem; }
+    #rl-canvas { filter: drop-shadow(0 12px 22px rgba(0, 0, 0, 0.55)); max-width: 100%; }
+    .roulette-result { width: auto; height: 2rem; min-width: 4.5rem; padding: 0 1rem; border-radius: 999px; font-size: 1.15rem; background: #120f1e; }
+    .roulette-result.is-red { background: #c81e3a; color: #fff; }
+    .roulette-result.is-black { background: #16181d; color: #fff; }
+    .roulette-result.is-green { background: #15803d; color: #fff; }
+    .rl-history { display: flex; justify-content: center; flex-wrap: wrap; gap: 0.25rem; min-height: 1.6rem; margin: 0.25rem 0; }
+    .rl-dot { width: 1.5rem; height: 1.5rem; border-radius: 50%; display: grid; place-items: center; font-size: 0.78rem; font-weight: 700; color: #fff; border: 1px solid rgba(255, 227, 142, 0.5); }
+    .rl-dot.is-red, .rl-cell.is-red { background: #c81e3a; }
+    .rl-dot.is-black, .rl-cell.is-black { background: #16181d; }
+    .rl-dot.is-green, .rl-cell.is-green { background: #15803d; }
+    .rl-grid { display: grid; grid-template-columns: 2.1rem repeat(12, minmax(0, 1fr)); gap: 3px; margin: 0.4rem 0; padding: 4px; border-radius: 10px; background: rgba(10, 70, 40, 0.55); border: 1px solid var(--border-gold); }
+    .rl-cell { padding: 0.3rem 0; border-radius: 5px; border: 1px solid rgba(255, 227, 142, 0.45); color: #fff; font-size: 0.85rem; font-weight: 700; line-height: 1.1; }
+    .rl-cell.rl-zero { grid-row: 1 / 4; grid-column: 1; }
+    .rl-cell:hover { filter: brightness(1.3); }
+    .rl-cell.is-picked { outline: 2px solid var(--gold-light); box-shadow: 0 0 10px rgba(255, 227, 142, 0.7); }
   </style>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Lobster+Two:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet" />
 </head>
 <body>
+  <div id="vegas-bg" class="vegas-scene" aria-hidden="true"></div>
   <div id="vcg-falling-bg" class="falling-bg" aria-hidden="true"></div>
 
   <!-- LOADING SCREEN -->
@@ -1817,6 +1897,11 @@
       <div class="lobby-slider-wrap">
         <input id="lobby-slider" class="lobby-slider" type="range" min="0" max="100" value="0" aria-label="Scroll games" />
       </div>
+
+      <aside id="leaderboard" class="leaderboard" aria-label="Top players">
+        <h3 class="leaderboard__title">Top 10 High Rollers</h3>
+        <ol id="lb-list" class="leaderboard__list"><li class="lb-empty">Loading...</li></ol>
+      </aside>
     </section>
 
     <!-- BLACKJACK VIEW -->
@@ -1958,10 +2043,11 @@
       <div class="table-panel">
         <div class="status-banner" id="rl-status">Pick Red, Black, Green (0), or a number 0–36, then Spin.</div>
         <div class="roulette-stage">
-          <div id="rl-wheel" class="roulette-wheel">
-            <div id="rl-result" class="roulette-result">--</div>
-          </div>
+          <canvas id="rl-canvas" aria-label="Roulette wheel"></canvas>
+          <div id="rl-result" class="roulette-result">--</div>
         </div>
+        <div id="rl-history" class="rl-history" aria-label="Recent numbers"></div>
+        <div id="rl-grid" class="rl-grid" aria-label="Pick a number"></div>
         <div class="controls">
           <button id="rl-pick-red" class="btn btn--danger is-selected" type="button" onclick="rlSelect('red')">Red (2x)</button>
           <button id="rl-pick-black" class="btn btn--dark" type="button" onclick="rlSelect('black')">Black (2x)</button>
@@ -2489,6 +2575,7 @@
       const backdrop = $a("auth-backdrop");
       backdrop.classList.add("is-authenticated");
       setTimeout(() => backdrop.classList.add("hidden"), 380);
+      setTimeout(lbRefresh, 700);
 
       const homeView = document.getElementById("view-home");
       if (homeView && !homeView.classList.contains("hidden")) {
@@ -3329,14 +3416,101 @@
       document.getElementById("th-deal-controls").classList.remove("hidden");
     }
 
-    // --- ROULETTE ---
-    let rl = { pick: "red", spinning: false, angle: 0 };
+    // --- ROULETTE (canvas wheel with a white ball) ---
+    const RL_ORDER = [0, 32, 15, 19, 4, 21, 2, 25, 17, 34, 6, 27, 13, 36, 11, 30, 8, 23, 10, 5, 24, 16, 33, 1, 20, 14, 31, 9, 22, 18, 29, 7, 28, 12, 35, 3, 26];
+    const RL_SIZE = 250, RL_TAU = Math.PI * 2;
+    let rl = { pick: "red", spinning: false, wheel: 0, ball: -Math.PI / 2, ballR: 0.87, history: [] };
+    const rlColorOf = (n) => n === 0 ? "green" : (RED_NUMS.has(n) ? "red" : "black");
+    const rlCanvas = document.getElementById("rl-canvas");
+    const rlCtx = rlCanvas.getContext("2d");
+    (function () {
+      const d = window.devicePixelRatio || 1;
+      rlCanvas.width = RL_SIZE * d; rlCanvas.height = RL_SIZE * d;
+      rlCanvas.style.width = RL_SIZE + "px"; rlCanvas.style.height = RL_SIZE + "px";
+      rlCtx.scale(d, d);
+    })();
+
+    function rlDraw() {
+      const c = rlCtx, S = RL_SIZE, cx = S / 2, cy = S / 2, R = S / 2 - 3, unit = RL_TAU / 37;
+      c.clearRect(0, 0, S, S);
+      let g = c.createRadialGradient(cx, cy, R * 0.85, cx, cy, R);
+      g.addColorStop(0, "#8a5524"); g.addColorStop(1, "#3a2009");
+      c.beginPath(); c.arc(cx, cy, R, 0, RL_TAU); c.fillStyle = g; c.fill();
+      c.lineWidth = 2; c.strokeStyle = "#d4af37"; c.stroke();
+      c.beginPath(); c.arc(cx, cy, R * 0.93, 0, RL_TAU); c.fillStyle = "#171120"; c.fill();
+      c.lineWidth = 1; c.strokeStyle = "rgba(255,227,142,0.35)"; c.stroke();
+      const rO = R * 0.8, rI = R * 0.52, rT = R * 0.665;
+      for (let i = 0; i < 37; i++) {
+        const n = RL_ORDER[i], a = rl.wheel + i * unit - Math.PI / 2;
+        c.beginPath();
+        c.moveTo(cx + Math.cos(a - unit / 2) * rI, cy + Math.sin(a - unit / 2) * rI);
+        c.arc(cx, cy, rO, a - unit / 2, a + unit / 2);
+        c.arc(cx, cy, rI, a + unit / 2, a - unit / 2, true);
+        c.closePath();
+        c.fillStyle = n === 0 ? "#15803d" : (RED_NUMS.has(n) ? "#c81e3a" : "#16181d"); c.fill();
+        c.lineWidth = 1; c.strokeStyle = "#d4af37"; c.stroke();
+        c.save(); c.translate(cx, cy); c.rotate(a + Math.PI / 2);
+        c.fillStyle = "#fff"; c.font = "700 " + Math.round(R * 0.088) + "px system-ui, sans-serif";
+        c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(String(n), 0, -rT); c.restore();
+      }
+      g = c.createRadialGradient(cx, cy, 0, cx, cy, rI);
+      g.addColorStop(0, "#f6e08a"); g.addColorStop(0.35, "#b88a2a"); g.addColorStop(1, "#3a2410");
+      c.beginPath(); c.arc(cx, cy, rI, 0, RL_TAU); c.fillStyle = g; c.fill();
+      c.save(); c.translate(cx, cy); c.rotate(rl.wheel); c.strokeStyle = "#ffe38e"; c.lineWidth = 3; c.lineCap = "round";
+      for (let k = 0; k < 4; k++) { c.rotate(Math.PI / 2); c.beginPath(); c.moveTo(0, 0); c.lineTo(0, -rI * 0.88); c.stroke(); }
+      c.beginPath(); c.arc(0, 0, R * 0.07, 0, RL_TAU); c.fillStyle = "#ffe38e"; c.fill(); c.restore();
+      const bx = cx + Math.cos(rl.ball) * R * rl.ballR, by = cy + Math.sin(rl.ball) * R * rl.ballR, br = R * 0.05;
+      c.beginPath(); c.arc(bx + 1.5, by + 2.2, br, 0, RL_TAU); c.fillStyle = "rgba(0,0,0,0.5)"; c.fill();
+      g = c.createRadialGradient(bx - br * 0.35, by - br * 0.35, br * 0.1, bx, by, br);
+      g.addColorStop(0, "#ffffff"); g.addColorStop(1, "#cfd3da");
+      c.beginPath(); c.arc(bx, by, br, 0, RL_TAU); c.fillStyle = g; c.fill();
+    }
+
+    function rlAnimate(landed, done) {
+      const unit = RL_TAU / 37, idx = RL_ORDER.indexOf(landed), T = 5200, t0 = performance.now();
+      const w0 = rl.wheel, wTot = RL_TAU * 3 + Math.random() * RL_TAU, b0 = rl.ball;
+      const pocketEnd = w0 + wTot + idx * unit - Math.PI / 2;
+      const bTot = (((b0 - pocketEnd) % RL_TAU) + RL_TAU) % RL_TAU + RL_TAU * 7;
+      const smooth = (x) => x * x * (3 - 2 * x);
+      function frame(now) {
+        const p = Math.min(1, (now - t0) / T);
+        rl.wheel = w0 + wTot * (1 - Math.pow(1 - p, 3));
+        rl.ball = b0 - bTot * (1 - Math.pow(1 - p, 2.4));
+        const drop = p < 0.6 ? 0 : smooth((p - 0.6) / 0.4);
+        const bounce = p > 0.8 ? Math.sin((p - 0.8) * 45) * 0.035 * (1 - p) / 0.2 : 0;
+        rl.ballR = 0.87 - 0.17 * drop + bounce;
+        rlDraw();
+        if (p < 1) requestAnimationFrame(frame);
+        else { rl.wheel %= RL_TAU; rl.ball %= RL_TAU; rl.ballR = 0.7; rlDraw(); done(); }
+      }
+      requestAnimationFrame(frame);
+    }
+
+    function rlBuildGrid() {
+      let h = '<button type="button" class="rl-cell rl-zero is-green" data-n="0">0</button>';
+      for (let row = 0; row < 3; row++) for (let col = 0; col < 12; col++) {
+        const n = col * 3 + (3 - row);
+        h += '<button type="button" class="rl-cell is-' + rlColorOf(n) + '" data-n="' + n + '">' + n + '</button>';
+      }
+      const grid = document.getElementById("rl-grid");
+      grid.innerHTML = h;
+      grid.addEventListener("click", (e) => {
+        const b = e.target.closest(".rl-cell");
+        if (!b) return;
+        document.getElementById("rl-number-bet").value = b.dataset.n;
+        rlSelect("number");
+      });
+    }
 
     function rlSelect(type) {
       rl.pick = type;
-      ["red", "black", "green"].forEach((t) => {
-        document.getElementById("rl-pick-" + t).classList.toggle("is-selected", type === t);
-      });
+      ["red", "black", "green"].forEach((t) => document.getElementById("rl-pick-" + t).classList.toggle("is-selected", type === t));
+      const val = document.getElementById("rl-number-bet").value;
+      document.querySelectorAll("#rl-grid .rl-cell").forEach((b) => b.classList.toggle("is-picked", type === "number" && b.dataset.n === String(Number(val))));
+    }
+
+    function rlRenderHistory() {
+      document.getElementById("rl-history").innerHTML = rl.history.map((n) => '<span class="rl-dot is-' + rlColorOf(n) + '">' + n + '</span>').join("");
     }
 
     function rlSpinCustom() {
@@ -3359,7 +3533,6 @@
         document.getElementById("rl-status").textContent = "Not enough chips for a $" + formatChipDisplay(betAmount) + " spin.";
         return;
       }
-
       let targetNum = null;
       if (rl.pick === "number") {
         targetNum = Number(document.getElementById("rl-number-bet").value);
@@ -3368,27 +3541,22 @@
           return;
         }
       }
-
       updateChips(chips - betAmount);
       rl.spinning = true;
-      rl.angle += 720 + Math.floor(Math.random() * 360);
-      document.getElementById("rl-wheel").style.transform = "rotate(" + rl.angle + "deg)";
-      document.getElementById("rl-result").textContent = "...";
-      document.getElementById("rl-status").textContent = "Spinning...";
-
+      const resEl = document.getElementById("rl-result");
+      resEl.className = "roulette-result"; resEl.textContent = "...";
+      document.getElementById("rl-status").textContent = "No more bets... the ball is rolling!";
       const riggedNum = cheats.rlRigNumber;
       cheats.rlRigNumber = null;
-
-      setTimeout(() => {
-        const landed = riggedNum !== null ? riggedNum : Math.floor(Math.random() * 37);
-        const color = landed === 0 ? "green" : (RED_NUMS.has(landed) ? "red" : "black");
-        document.getElementById("rl-result").textContent = landed;
-
+      const landed = riggedNum !== null ? riggedNum : Math.floor(Math.random() * 37);
+      rlAnimate(landed, () => {
+        const color = rlColorOf(landed);
+        resEl.textContent = landed; resEl.className = "roulette-result is-" + color;
+        rl.history.unshift(landed); rl.history = rl.history.slice(0, 12); rlRenderHistory();
         let win = 0;
         if (rl.pick === "number" && landed === targetNum) win = betAmount * 36;
         else if (rl.pick === "green" && landed === 0) win = betAmount * 36;
         else if (rl.pick === color && landed !== 0) win = betAmount * 2;
-
         if (win > 0) {
           updateChips(chips + win);
           document.getElementById("rl-status").textContent = "Landed on " + landed + " (" + color.toUpperCase() + ")! You win $" + formatChipDisplay(win) + "!";
@@ -3396,8 +3564,11 @@
           document.getElementById("rl-status").textContent = "Landed on " + landed + " (" + color.toUpperCase() + "). House wins.";
         }
         rl.spinning = false;
-      }, 1420);
+      });
     }
+
+    rlBuildGrid();
+    rlDraw();
 
     // --- SLOTS ---
     const SLOT_SYMBOLS = ["🍒", "🍋", "🔔", "💎", "7️⃣"];
@@ -3968,9 +4139,91 @@
   </script>
 
   <script>
+    // ----- Leaderboard -----
+    const lbEscape = (s) => String(s).replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
+    let lbBusy = false;
+    async function lbRefresh() {
+      const home = document.getElementById("view-home");
+      if (lbBusy || !window.VCG_USER || !window.vcgCloud || !home || home.classList.contains("hidden")) return;
+      lbBusy = true;
+      const list = document.getElementById("lb-list");
+      try {
+        const rows = await window.vcgCloud.topPlayers();
+        list.innerHTML = rows.length
+          ? rows.map((r, i) => '<li class="' + (r.name === window.VCG_USER ? "is-me" : "") + '"><span class="lb-rank">' + (i + 1) + '</span><span class="lb-name">' + lbEscape(r.name) + '</span><span class="lb-chips">$' + formatChipDisplay(r.chips) + '</span></li>').join("")
+          : '<li class="lb-empty">No players yet.</li>';
+      } catch (e) {
+        console.error("Leaderboard failed", e);
+        list.innerHTML = '<li class="lb-empty">Leaderboard unavailable. Check the Firestore rules.</li>';
+      }
+      lbBusy = false;
+    }
+    new MutationObserver(lbRefresh).observe(document.getElementById("view-home"), { attributes: true, attributeFilter: ["class"] });
+    setInterval(lbRefresh, 20000);
+
+    // ----- Draggable cheat panel (drag the top bar) -----
+    (function () {
+      const p = document.getElementById("cheat-panel"), h = p.querySelector(".cheat-panel__head");
+      let d = null;
+      h.addEventListener("pointerdown", (e) => {
+        if (e.target.closest("button")) return;
+        const r = p.getBoundingClientRect();
+        d = { x: e.clientX - r.left, y: e.clientY - r.top };
+        p.style.left = r.left + "px"; p.style.top = r.top + "px"; p.style.right = "auto";
+        p.classList.add("is-dragging");
+        h.setPointerCapture(e.pointerId);
+      });
+      h.addEventListener("pointermove", (e) => {
+        if (!d) return;
+        const x = Math.min(Math.max(0, e.clientX - d.x), window.innerWidth - p.offsetWidth);
+        const y = Math.min(Math.max(0, e.clientY - d.y), window.innerHeight - 70);
+        p.style.left = x + "px"; p.style.top = y + "px";
+        p.style.maxHeight = (window.innerHeight - y - 12) + "px";
+      });
+      const end = () => { d = null; p.classList.remove("is-dragging"); };
+      h.addEventListener("pointerup", end);
+      h.addEventListener("pointercancel", end);
+    })();
+
+    (function buildVegasScene() {
+      const root = document.getElementById("vegas-bg");
+      if (!root) return;
+      const neon = ["#ff2d95", "#22d3ee", "#ffe38e", "#a78bfa", "#34d399"];
+      const spec = [[7, 46], [5, 60], [8, 38], [6, 70], [9, 52], [3, 86, 1], [10, 44], [7, 64], [8, 40], [6, 56], [9, 48], [7, 34]];
+      let h = '<div class="vg-glow"></div><div class="vg-skyline">';
+      spec.forEach((b, i) => {
+        h += '<div class="vg-b' + (b[2] ? ' vg-tower' : '') + '" style="width:' + b[0] + 'vw;height:' + b[1] + '%;--c:' + neon[i % 5] + ';--d:' + (i * 0.37).toFixed(2) + 's"><i class="vg-win"></i><span class="vg-sign"></span></div>';
+      });
+      h += '</div><div class="vg-pyramid"></div><div class="vg-beam"></div>';
+      // "Welcome to Fabulous Las Vegas" sign
+      const pts = [[60, 18], [112, 86], [60, 154], [8, 86]];
+      let bulbs = "";
+      for (let e = 0; e < 4; e++) {
+        for (let k = 0; k < 7; k++) {
+          const t = k / 7, x = pts[e][0] + (pts[(e + 1) % 4][0] - pts[e][0]) * t, y = pts[e][1] + (pts[(e + 1) % 4][1] - pts[e][1]) * t;
+          bulbs += '<circle class="vg-bulb" style="animation-delay:' + (((e * 7 + k) % 2) * 0.6) + 's" cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="2.6"/>';
+        }
+      }
+      const T = 'text-anchor="middle" font-family="Georgia,serif" font-weight="700"';
+      h += '<svg class="vg-sign-svg" viewBox="0 0 120 232" aria-hidden="true"><rect x="57" y="154" width="6" height="78" fill="#2a2433"/>' +
+        '<polygon points="60,18 112,86 60,154 8,86" fill="#0f3d4a" stroke="#fff" stroke-width="3"/>' +
+        '<polygon points="60,30 100,86 60,142 20,86" fill="none" stroke="#ffe38e" stroke-width="1.4"/>' +
+        '<text x="60" y="68" ' + T + ' font-size="9" fill="#fff">WELCOME TO</text>' +
+        '<text x="60" y="86" ' + T + ' font-size="13" font-style="italic" fill="#ff5a6e">Fabulous</text>' +
+        '<text x="60" y="102" ' + T + ' font-size="11.5" fill="#fff">LAS VEGAS</text>' +
+        '<text x="60" y="116" ' + T + ' font-size="8" fill="#ffe38e">NEVADA</text>' +
+        '<polygon class="vg-bulb" points="60,0 63,7 71,7 65,12 67,20 60,15 53,20 55,12 49,7 57,7"/>' + bulbs + '</svg>';
+      // road + cars
+      const cars = [["#e11d48", 11, -2, 0], ["#2563eb", 16, -9, 1], ["#f59e0b", 13, -5, 0], ["#10b981", 19, -12, 1], ["#a855f7", 15, -7, 0], ["#e5e7eb", 21, -3, 1]];
+      h += '<div class="vg-road">';
+      cars.forEach((c) => { h += '<div class="vg-car' + (c[3] ? ' l' : '') + '" style="--car:' + c[0] + ';--s:' + c[1] + 's;--dl:' + c[2] + 's;top:' + (c[3] ? '58%' : '14%') + '"></div>'; });
+      root.innerHTML = h + '</div>';
+    })();
+</script>
+  <script>
   (async () => {
     const V = "https://www.gstatic.com/firebasejs/10.12.2/";
-    const [{ initializeApp }, { getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut }, { getFirestore, doc, getDoc, setDoc }] = await Promise.all([
+    const [{ initializeApp }, { getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut }, { getFirestore, doc, getDoc, setDoc, collection, query, orderBy, limit, getDocs }] = await Promise.all([
       import(V + "firebase-app.js"), import(V + "firebase-auth.js"), import(V + "firebase-firestore.js")
     ]);
 
@@ -4016,6 +4269,10 @@
         setDoc(doc(db, "players", auth.currentUser.uid), Object.assign({}, data, { updated: Date.now() }), { merge: true })
           .then(() => window.vcgSaveStatus && window.vcgSaveStatus(true))
           .catch((e) => { console.error("Save failed", e); window.vcgSaveStatus && window.vcgSaveStatus(false); });
+      },
+      async topPlayers() {
+        const snap = await getDocs(query(collection(db, "players"), orderBy("chips", "desc"), limit(10)));
+        return snap.docs.map((d) => ({ name: d.data().name || "Player", chips: d.data().chips || 0 }));
       },
       friendlyError(e) {
         const c = (e && e.code) || "";
