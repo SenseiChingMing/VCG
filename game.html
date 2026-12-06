@@ -660,6 +660,62 @@
     .ak-card__top { font-size: 0.68rem; line-height: 1.05; text-align: left; }
     .ak-card__suit { display: grid; place-items: center; font-size: 1rem; }
 
+    /* War Clash Preview on Lobby Button */
+    .war-preview {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      height: 66px;
+      position: relative;
+    }
+    .war-mini-card {
+      width: 40px;
+      height: 58px;
+      border-radius: 7px;
+      background: var(--card-bg);
+      border: 1px solid rgba(212, 175, 55, 0.8);
+      padding: 0.18rem 0.22rem;
+      display: grid;
+      grid-template-rows: auto 1fr;
+      font-weight: 900;
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.45);
+      will-change: transform;
+      transition: transform 260ms var(--ease), box-shadow 260ms var(--ease);
+    }
+    .war-mini-card--low {
+      color: var(--black);
+      transform: rotate(-8deg) translateX(4px);
+    }
+    .war-mini-card--high {
+      color: var(--crimson);
+      transform: rotate(8deg) translateX(-4px);
+    }
+    .war-vs-badge {
+      position: relative;
+      z-index: 2;
+      padding: 2px 5px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, var(--gold-light), var(--gold-dark));
+      color: #161106;
+      font-size: 0.56rem;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      border: 1px solid #161106;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.55);
+      transition: transform 260ms var(--ease);
+    }
+    .game-square-btn:hover .war-mini-card--low {
+      transform: rotate(-16deg) translateX(-2px) translateY(2px) scale(0.95);
+    }
+    .game-square-btn:hover .war-mini-card--high {
+      transform: rotate(14deg) translateX(2px) translateY(-6px) scale(1.08);
+      box-shadow: 0 10px 18px rgba(212, 175, 55, 0.35);
+    }
+    .game-square-btn:hover .war-vs-badge {
+      transform: scale(1.18) rotate(-6deg);
+    }
+
     /* Hold'em Badge */
     .game-badge {
       width: 64px;
@@ -970,6 +1026,110 @@
     .card__corner { font-size: 0.68rem; line-height: 1; }
     .card__corner--bottom { transform: rotate(180deg); }
     .card__center { display: grid; place-items: center; font-size: 1.12rem; }
+
+    /* WAR TABLE & DECK STACKS */
+    .war-arena {
+      display: grid;
+      gap: 0.65rem;
+      padding: 0.2rem 0;
+    }
+    .war-side {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 1.4rem;
+      min-height: 88px;
+    }
+    .war-deck-wrap {
+      display: grid;
+      justify-items: center;
+      gap: 0.25rem;
+    }
+    .war-deck {
+      position: relative;
+      width: 58px;
+      height: 80px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #7f1024, #b91c38 55%, #680b1c);
+      border: 2px solid var(--gold);
+      display: grid;
+      place-items: center;
+      box-shadow:
+        3px 3px 0 #4a0a16,
+        4px 4px 0 var(--gold-dark),
+        6px 6px 0 #360710,
+        0 8px 16px rgba(0, 0, 0, 0.5);
+      transition: transform 180ms var(--ease), opacity 200ms ease;
+    }
+    .war-deck.is-empty {
+      opacity: 0.25;
+      box-shadow: none;
+    }
+    .war-deck.is-drawing {
+      animation: deckDrawKick 280ms var(--ease);
+    }
+    @keyframes deckDrawKick {
+      0% { transform: scale(1) translateX(0); }
+      40% { transform: scale(0.93) translateX(-5px) rotate(-3deg); }
+      100% { transform: scale(1) translateX(0); }
+    }
+    .war-deck__count {
+      font-size: 0.66rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+    .war-slot {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+      min-width: 72px;
+      min-height: 84px;
+      padding: 3px;
+      border-radius: 10px;
+      border: 1px dashed rgba(255, 215, 115, 0.24);
+      background: rgba(8, 7, 14, 0.35);
+    }
+    .card.war-slide-in {
+      animation: warSlideFromDeck 360ms var(--ease) both;
+    }
+    @keyframes warSlideFromDeck {
+      0% { opacity: 0; transform: translateX(-62px) scale(0.84) rotate(-8deg); }
+      70% { opacity: 1; transform: translateX(3px) scale(1.03) rotate(1deg); }
+      100% { opacity: 1; transform: translateX(0) scale(1) rotate(0deg); }
+    }
+    .card.is-war-winner .card__face--front {
+      box-shadow: 0 0 18px rgba(255, 227, 142, 0.75), 0 6px 14px rgba(0, 0, 0, 0.45);
+      border-color: var(--gold-light);
+    }
+    .card.is-war-winner {
+      transform: translateY(-4px) scale(1.04);
+    }
+    .war-center-divider {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.75rem;
+    }
+    .war-center-divider::before,
+    .war-center-divider::after {
+      content: "";
+      height: 1px;
+      width: 90px;
+      background: linear-gradient(90deg, transparent, var(--border-gold), transparent);
+    }
+    .war-vs-pill {
+      padding: 0.18rem 0.65rem;
+      border-radius: 999px;
+      border: 1px solid var(--border-gold);
+      background: rgba(18, 15, 29, 0.9);
+      font-size: 0.72rem;
+      font-weight: 900;
+      letter-spacing: 0.14em;
+      color: var(--gold-light);
+    }
 
     /* Roulette Wheel */
     .roulette-stage { display: grid; place-items: center; padding: 0.15rem 0; }
@@ -1501,6 +1661,14 @@
     </div>
 
     <div class="cheat-group">
+      <span class="cheat-group__label">War</span>
+      <div class="cheat-row">
+        <button class="btn btn--ghost" type="button" onclick="cheatWarNextAce()">Next Draw = A♠</button>
+        <button class="btn btn--ghost" type="button" onclick="cheatWarForceTie()">Next Draw = War Tie</button>
+      </div>
+    </div>
+
+    <div class="cheat-group">
       <span class="cheat-group__label">Texas Hold'em</span>
       <div class="cheat-row">
         <button class="btn btn--ghost" type="button" onclick="cheatThWinShowdown()">Win Showdown</button>
@@ -1577,6 +1745,21 @@
             </div>
           </div>
           <span class="game-square-btn__title">Blackjack</span>
+        </button>
+
+        <button class="game-square-btn" type="button" onclick="openGame('war')">
+          <div class="war-preview" aria-hidden="true">
+            <div class="war-mini-card war-mini-card--low">
+              <span class="ak-card__top">7♣</span>
+              <span class="ak-card__suit">♣</span>
+            </div>
+            <span class="war-vs-badge">VS</span>
+            <div class="war-mini-card war-mini-card--high">
+              <span class="ak-card__top">A♥</span>
+              <span class="ak-card__suit">♥</span>
+            </div>
+          </div>
+          <span class="game-square-btn__title">War</span>
         </button>
 
         <button class="game-square-btn" type="button" onclick="openGame('holdem')">
@@ -1672,6 +1855,66 @@
       </div>
     </section>
 
+    <!-- WAR VIEW -->
+    <section id="view-war" class="view hidden">
+      <div class="table-panel">
+        <div class="status-banner" id="war-status">Place a wager ($25, $100, Custom, or All In) to start a match of War!</div>
+        <div class="war-arena">
+          <div class="zone">
+            <div class="zone-label">Bot Hand</div>
+            <div class="war-side">
+              <div class="war-deck-wrap">
+                <div id="war-bot-deck" class="war-deck" aria-label="Bot deck">
+                  <span class="card__back-mark">VCG</span>
+                </div>
+                <span class="war-deck__count"><span id="war-bot-count">26</span> cards</span>
+              </div>
+              <div id="war-bot-slot" class="war-slot"></div>
+            </div>
+          </div>
+
+          <div class="war-center-divider">
+            <span class="war-vs-pill" id="war-pot-pill">POT: $0</span>
+          </div>
+
+          <div class="zone">
+            <div class="zone-label">Your Hand</div>
+            <div class="war-side">
+              <div class="war-deck-wrap">
+                <div id="war-player-deck" class="war-deck" aria-label="Your deck">
+                  <span class="card__back-mark">VCG</span>
+                </div>
+                <span class="war-deck__count"><span id="war-player-count">26</span> cards</span>
+              </div>
+              <div id="war-player-slot" class="war-slot"></div>
+            </div>
+          </div>
+        </div>
+
+        <div id="war-bet-controls" class="controls">
+          <button class="btn btn--ghost" type="button" onclick="warStart(25)">$25</button>
+          <button class="btn btn--ghost" type="button" onclick="warStart(100)">$100</button>
+          <input id="war-custom-bet" class="wager-input" type="number" min="1" step="1" placeholder="Custom $" aria-label="Custom War bet" />
+          <button class="btn" type="button" onclick="warStartCustom()">Bet &amp; Deal</button>
+          <button class="btn btn--allin" type="button" onclick="warStartAllIn()">All In</button>
+        </div>
+
+        <div id="war-play-controls" class="controls hidden">
+          <button id="war-draw-btn" class="btn" type="button" onclick="warDrawRound()">Draw Card</button>
+          <button id="war-auto-btn" class="btn btn--ghost" type="button" onclick="warToggleAuto()">Auto Battle</button>
+        </div>
+
+        <div class="rules-panel">
+          <h3 class="rules-panel__title">War Rules</h3>
+          <ul class="rules-panel__list">
+            <li>A 52-card deck is split evenly (26 cards each). Click Draw Card to flip the top card from both decks.</li>
+            <li>Higher card wins both cards (Ace is highest, 2 is lowest). Ties trigger War: 1 face-down card + 1 face-up tiebreaker card!</li>
+            <li>Capture all 52 cards to win 2x your wager.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
     <!-- TEXAS HOLDEM VIEW -->
     <section id="view-holdem" class="view hidden">
       <div class="table-panel">
@@ -1703,7 +1946,7 @@
           <h3 class="rules-panel__title">Texas Hold'em Rules</h3>
           <ul class="rules-panel__list">
             <li>Each hand starts with a $20 ante/blind into the pot and deals 2 hole cards to you and your opponent.</li>
-            <li>Betting moves through Pre-Flop, Flop (3 community cards), Turn (4th card), and River (5th card).</li>
+            <li>The bot evaluates hand strength, draws, and pot odds—folding weak hands against heavy pressure or bluffing occasionally.</li>
             <li>Best 5-card poker hand made from your 2 hole cards plus the 5 board cards wins the pot at showdown.</li>
           </ul>
         </div>
@@ -1982,6 +2225,8 @@
     const cheats = {
       bjForce21: false,
       bjDealerBust: false,
+      warForceAce: false,
+      warForceTie: false,
       thForceWin: false,
       thForceFold: false,
       rlRigNumber: null,
@@ -2078,6 +2323,18 @@
     function cheatBjDealerBust() {
       cheats.bjDealerBust = true;
       setCheatStatus("Dealer will bust next stand.");
+    }
+
+    function cheatWarNextAce() {
+      cheats.warForceAce = true;
+      cheats.warForceTie = false;
+      setCheatStatus("Next War draw = A♠ vs 2♣.");
+    }
+
+    function cheatWarForceTie() {
+      cheats.warForceTie = true;
+      cheats.warForceAce = false;
+      setCheatStatus("Next War draw = Matching ranks (WAR!).");
     }
 
     function cheatThWinShowdown() {
@@ -2233,7 +2490,6 @@
       backdrop.classList.add("is-authenticated");
       setTimeout(() => backdrop.classList.add("hidden"), 380);
 
-      // Re-trigger home entrance animation smoothly
       const homeView = document.getElementById("view-home");
       if (homeView && !homeView.classList.contains("hidden")) {
         homeView.style.animation = "none";
@@ -2319,7 +2575,7 @@
     }, 6000);
 
     // --- SMOOTH VIEW SWITCHING ---
-    const ALL_VIEWS = ["home", "blackjack", "holdem", "roulette", "slots", "bingo", "mahjong"];
+    const ALL_VIEWS = ["home", "blackjack", "war", "holdem", "roulette", "slots", "bingo", "mahjong"];
     let currentView = "home";
     let viewSwitching = false;
 
@@ -2328,7 +2584,6 @@
       viewSwitching = true;
 
       const oldEl = document.getElementById("view-" + currentView);
-      const newEl = document.getElementById("view-" + targetName);
       const lobbyBar = document.getElementById("lobby-bar");
 
       if (oldEl) oldEl.classList.add("is-exiting");
@@ -2359,6 +2614,7 @@
 
     document.getElementById("home-btn").addEventListener("click", () => {
       if (bg.autoTimer) { clearInterval(bg.autoTimer); bg.autoTimer = null; }
+      if (war.autoTimer) { clearInterval(war.autoTimer); war.autoTimer = null; }
       switchView("home");
     });
 
@@ -2550,8 +2806,356 @@
       document.getElementById("bj-bet-controls").classList.remove("hidden");
     }
 
-    // --- TEXAS HOLD'EM ---
+    // --- WAR CARD GAME ---
+    let war = {
+      playerDeck: [],
+      botDeck: [],
+      bet: 0,
+      active: false,
+      busy: false,
+      autoTimer: null
+    };
+
+    function warUpdateCounts() {
+      const pCount = war.playerDeck.length;
+      const bCount = war.botDeck.length;
+      document.getElementById("war-player-count").textContent = pCount;
+      document.getElementById("war-bot-count").textContent = bCount;
+      document.getElementById("war-player-deck").classList.toggle("is-empty", pCount === 0);
+      document.getElementById("war-bot-deck").classList.toggle("is-empty", bCount === 0);
+    }
+
+    function warKickDecks() {
+      ["war-player-deck", "war-bot-deck"].forEach((id) => {
+        const el = document.getElementById(id);
+        el.classList.remove("is-drawing");
+        void el.offsetWidth;
+        el.classList.add("is-drawing");
+      });
+    }
+
+    function warStartCustom() {
+      const val = Number(document.getElementById("war-custom-bet").value);
+      if (!Number.isFinite(val) || val < 1) {
+        document.getElementById("war-status").textContent = "Enter a valid bet of $1 or more.";
+        return;
+      }
+      warStart(Math.floor(val));
+    }
+
+    function warStartAllIn() {
+      if (chips < 1) { document.getElementById("war-status").textContent = "No chips left to go All In."; return; }
+      warStart(chips);
+    }
+
+    function warStart(betAmount) {
+      if (war.autoTimer) { clearInterval(war.autoTimer); war.autoTimer = null; }
+      if (betAmount < 1 || chips < betAmount) {
+        document.getElementById("war-status").textContent = "Not enough chips for a $" + formatChipDisplay(betAmount) + " bet.";
+        return;
+      }
+      updateChips(chips - betAmount);
+      const fullDeck = createDeck();
+      war = {
+        playerDeck: fullDeck.slice(0, 26),
+        botDeck: fullDeck.slice(26),
+        bet: betAmount,
+        active: true,
+        busy: false,
+        autoTimer: null
+      };
+
+      document.getElementById("war-player-slot").innerHTML = "";
+      document.getElementById("war-bot-slot").innerHTML = "";
+      document.getElementById("war-pot-pill").textContent = "POT: $" + formatChipDisplay(betAmount * 2);
+      document.getElementById("war-auto-btn").textContent = "Auto Battle";
+      document.getElementById("war-bet-controls").classList.add("hidden");
+      document.getElementById("war-play-controls").classList.remove("hidden");
+      document.getElementById("war-draw-btn").disabled = false;
+      document.getElementById("war-status").textContent = "Decks dealt (26 vs 26)! Click Draw Card to battle.";
+      warUpdateCounts();
+    }
+
+    function warToggleAuto() {
+      if (!war.active) return;
+      if (war.autoTimer) {
+        clearInterval(war.autoTimer);
+        war.autoTimer = null;
+        document.getElementById("war-auto-btn").textContent = "Auto Battle";
+        return;
+      }
+      document.getElementById("war-auto-btn").textContent = "Stop Auto";
+      warDrawRound();
+      war.autoTimer = setInterval(() => {
+        if (!war.active) {
+          clearInterval(war.autoTimer);
+          war.autoTimer = null;
+          return;
+        }
+        if (!war.busy) warDrawRound();
+      }, 780);
+    }
+
+    function warDrawRound() {
+      if (!war.active || war.busy) return;
+      if (war.playerDeck.length === 0) { warEnd(false); return; }
+      if (war.botDeck.length === 0) { warEnd(true); return; }
+
+      war.busy = true;
+      document.getElementById("war-draw-btn").disabled = true;
+      warKickDecks();
+
+      let pCard = war.playerDeck.shift();
+      let bCard = war.botDeck.shift();
+
+      if (cheats.warForceAce) {
+        cheats.warForceAce = false;
+        pCard = { suit: "♠", rank: "A", value: 14 };
+        bCard = { suit: "♣", rank: "2", value: 2 };
+      } else if (cheats.warForceTie) {
+        cheats.warForceTie = false;
+        pCard = { suit: "♥", rank: "K", value: 13 };
+        bCard = { suit: "♠", rank: "K", value: 13 };
+      }
+
+      const pSlot = document.getElementById("war-player-slot");
+      const bSlot = document.getElementById("war-bot-slot");
+      pSlot.innerHTML = "";
+      bSlot.innerHTML = "";
+
+      const pEl = createCardEl(pCard, true);
+      const bEl = createCardEl(bCard, true);
+      pEl.classList.add("war-slide-in");
+      bEl.classList.add("war-slide-in");
+      pSlot.appendChild(pEl);
+      bSlot.appendChild(bEl);
+      warUpdateCounts();
+
+      const spoil = [pCard, bCard];
+
+      setTimeout(() => {
+        pEl.classList.remove("is-face-down");
+        bEl.classList.remove("is-face-down");
+
+        setTimeout(() => {
+          if (pCard.value > bCard.value) {
+            pEl.classList.add("is-war-winner");
+            war.playerDeck.push(...spoil);
+            warUpdateCounts();
+            document.getElementById("war-status").textContent =
+              "You win the clash (" + pCard.rank + pCard.suit + " beats " + bCard.rank + bCard.suit + ")!";
+            warFinishTurn();
+          } else if (bCard.value > pCard.value) {
+            bEl.classList.add("is-war-winner");
+            war.botDeck.push(...spoil);
+            warUpdateCounts();
+            document.getElementById("war-status").textContent =
+              "Bot wins the clash (" + bCard.rank + bCard.suit + " beats " + pCard.rank + pCard.suit + ").";
+            warFinishTurn();
+          } else {
+            warResolveTie(spoil, pSlot, bSlot);
+          }
+        }, 280);
+      }, 160);
+    }
+
+    function warResolveTie(spoil, pSlot, bSlot) {
+      document.getElementById("war-status").textContent = "WAR! Tie card — drawing 1 face-down + 1 tiebreaker...";
+
+      if (war.playerDeck.length === 0) { war.botDeck.push(...spoil); warEnd(false); return; }
+      if (war.botDeck.length === 0) { war.playerDeck.push(...spoil); warEnd(true); return; }
+
+      setTimeout(() => {
+        warKickDecks();
+
+        // Face-down ante card if at least 2 cards remain, otherwise use last card as tiebreaker
+        if (war.playerDeck.length >= 2) {
+          const pDown = war.playerDeck.shift();
+          spoil.push(pDown);
+          const pDownEl = createCardEl(pDown, true);
+          pDownEl.classList.add("war-slide-in");
+          pSlot.appendChild(pDownEl);
+        }
+        if (war.botDeck.length >= 2) {
+          const bDown = war.botDeck.shift();
+          spoil.push(bDown);
+          const bDownEl = createCardEl(bDown, true);
+          bDownEl.classList.add("war-slide-in");
+          bSlot.appendChild(bDownEl);
+        }
+
+        const pUp = war.playerDeck.shift();
+        const bUp = war.botDeck.shift();
+        spoil.push(pUp, bUp);
+
+        const pUpEl = createCardEl(pUp, true);
+        const bUpEl = createCardEl(bUp, true);
+        pUpEl.classList.add("war-slide-in");
+        bUpEl.classList.add("war-slide-in");
+        pSlot.appendChild(pUpEl);
+        bSlot.appendChild(bUpEl);
+        warUpdateCounts();
+
+        setTimeout(() => {
+          pUpEl.classList.remove("is-face-down");
+          bUpEl.classList.remove("is-face-down");
+
+          setTimeout(() => {
+            if (pUp.value > bUp.value) {
+              pUpEl.classList.add("is-war-winner");
+              war.playerDeck.push(...spoil);
+              warUpdateCounts();
+              document.getElementById("war-status").textContent =
+                "WAR WON! " + pUp.rank + pUp.suit + " beats " + bUp.rank + bUp.suit + " (+" + spoil.length + " cards)!";
+              warFinishTurn();
+            } else if (bUp.value > pUp.value) {
+              bUpEl.classList.add("is-war-winner");
+              war.botDeck.push(...spoil);
+              warUpdateCounts();
+              document.getElementById("war-status").textContent =
+                "WAR LOST! Bot's " + bUp.rank + bUp.suit + " beats " + pUp.rank + pUp.suit + ".";
+              warFinishTurn();
+            } else {
+              warResolveTie(spoil, pSlot, bSlot);
+            }
+          }, 300);
+        }, 180);
+      }, 420);
+    }
+
+    function warFinishTurn() {
+      if (war.playerDeck.length === 0) { warEnd(false); return; }
+      if (war.botDeck.length === 0) { warEnd(true); return; }
+      war.busy = false;
+      document.getElementById("war-draw-btn").disabled = false;
+    }
+
+    function warEnd(playerWon) {
+      war.active = false;
+      war.busy = false;
+      if (war.autoTimer) { clearInterval(war.autoTimer); war.autoTimer = null; }
+      warUpdateCounts();
+      const status = document.getElementById("war-status");
+      if (playerWon) {
+        const win = war.bet * 2;
+        updateChips(chips + win);
+        status.textContent = "VICTORY! You captured all 52 cards and won $" + formatChipDisplay(win) + "!";
+      } else {
+        status.textContent = "DEFEAT! Bot captured all 52 cards.";
+      }
+      document.getElementById("war-play-controls").classList.add("hidden");
+      document.getElementById("war-bet-controls").classList.remove("hidden");
+    }
+
+    // --- TEXAS HOLD'EM (SMARTER BOT LOGIC) ---
     let th = { deck: [], player: [], ai: [], board: [], pot: 0, stage: 0, toCall: 0, aiChips: 1000, active: false };
+
+    function thEstimateAiStrength() {
+      const hole = th.ai;
+      const all = [...hole, ...th.board];
+      const v1 = hole[0].value;
+      const v2 = hole[1].value;
+      const hi = Math.max(v1, v2);
+      const lo = Math.min(v1, v2);
+      const paired = v1 === v2;
+      const suited = hole[0].suit === hole[1].suit;
+      const gap = hi - lo;
+
+      // Pre-flop Chen-style strength score (0.0 to 1.0)
+      if (th.board.length === 0) {
+        let score = 0.12;
+        if (paired) {
+          score = 0.56 + (hi / 14) * 0.42; // 22 = ~0.62, AA = ~0.98
+        } else {
+          score = ((hi + lo) / 28) * 0.58;
+          if (suited) score += 0.08;
+          if (gap === 1) score += 0.06;
+          else if (gap === 2) score += 0.03;
+          else if (gap >= 5) score -= 0.06;
+          if (hi >= 12 && lo >= 10) score += 0.14;
+        }
+        return Math.max(0.05, Math.min(0.99, score));
+      }
+
+      // Post-flop made hand + draw equity evaluation
+      const rank = evalBest5(all);
+      const tier = rank[0]; // 0 = high card, 1 = pair, 2 = two pair, 3 = trips, 4+ = straight/flush+
+      let score = 0.14;
+
+      if (tier >= 4) score = 0.94;
+      else if (tier === 3) score = 0.86;
+      else if (tier === 2) score = 0.76;
+      else if (tier === 1) {
+        const pairVal = rank[1];
+        const boardVals = th.board.map((c) => c.value).sort((a, b) => b - a);
+        const holePairsBoard = hole.some((c) => c.value === pairVal);
+        if (!holePairsBoard) {
+          // Board pair only — bot is just playing high card
+          score = hi >= 13 ? 0.30 : 0.18;
+        } else if (paired && pairVal > boardVals[0]) {
+          // Overpair
+          score = 0.72;
+        } else if (pairVal >= boardVals[0]) {
+          // Top pair
+          score = 0.58 + (hi / 14) * 0.12;
+        } else {
+          // Middle / bottom pair
+          score = 0.42;
+        }
+      } else {
+        // High card — check flush/straight draws on flop or turn
+        if (th.board.length < 5) {
+          const suitCounts = {};
+          all.forEach((c) => { suitCounts[c.suit] = (suitCounts[c.suit] || 0) + 1; });
+          const hasFlushDraw = Object.values(suitCounts).some((cnt) => cnt === 4);
+          const uniq = [...new Set(all.map((c) => c.value))].sort((a, b) => a - b);
+          let maxRun = 1, curRun = 1;
+          for (let i = 1; i < uniq.length; i++) {
+            if (uniq[i] === uniq[i - 1] + 1) { curRun++; maxRun = Math.max(maxRun, curRun); }
+            else curRun = 1;
+          }
+          const hasStraightDraw = maxRun >= 4;
+          if (hasFlushDraw && hasStraightDraw) score = 0.54;
+          else if (hasFlushDraw || hasStraightDraw) score = 0.38;
+          else if (hi === 14 && lo >= 11) score = 0.28;
+        }
+      }
+      return Math.max(0.05, Math.min(0.99, score));
+    }
+
+    function thBotShouldFold(wager, isAllIn) {
+      if (cheats.thForceFold) {
+        cheats.thForceFold = false;
+        return true;
+      }
+
+      const strength = thEstimateAiStrength();
+      const effectiveBet = Math.min(th.aiChips, wager);
+      const potOdds = effectiveBet / Math.max(1, th.pot + effectiveBet);
+      const stackRatio = effectiveBet / Math.max(1, th.aiChips);
+
+      // Trash hand facing a meaningful bet folds reliably
+      if (strength < 0.24 && (effectiveBet >= 25 || isAllIn)) {
+        return Math.random() > 0.08; // 92% fold with pure air
+      }
+
+      // Monster hands (two pair+, high pocket pairs, strong top pair) never fold
+      if (strength >= 0.70) return false;
+
+      // All-in pressure requires at least a solid hand or strong draw
+      if (isAllIn || stackRatio >= 0.55) {
+        return strength < 0.50;
+      }
+
+      // Required equity increases with bet size relative to pot & stack
+      const requiredStrength = 0.20 + potOdds * 0.58 + stackRatio * 0.22;
+      if (strength < requiredStrength) {
+        // Occasional hero-call / float (15%) if hand isn't total garbage
+        if (strength >= 0.28 && Math.random() < 0.15) return false;
+        return true;
+      }
+      return false;
+    }
 
     function thRender(revealAi = false) {
       syncHand(document.getElementById("th-ai-hand"), th.ai, () => !revealAi, 120);
@@ -2613,15 +3217,15 @@
         if (wager > 0) {
           updateChips(chips - wager);
           th.pot += wager;
-          const forcedFold = cheats.thForceFold;
-          if (forcedFold) cheats.thForceFold = false;
-          if (forcedFold || (type !== "allin" && Math.random() < 0.25)) {
+
+          if (thBotShouldFold(wager, type === "allin")) {
             updateChips(chips + th.pot);
             th.active = false;
             document.getElementById("th-status").textContent = "Opponent folded! You win $" + formatChipDisplay(th.pot) + ".";
             thFinishRound();
             return;
           }
+
           const aiPay = Math.min(th.aiChips, wager);
           th.aiChips -= aiPay;
           th.pot += aiPay;
