@@ -161,7 +161,10 @@
     .vg-lamp { animation: vgLamp 7s infinite; }
     .vg-roll { transform-origin: 930px 505px; animation: vgRoll var(--s) linear infinite; animation-delay: var(--dl); }
     .vg-roll.away { animation-direction: reverse; }
-    .vg-signsvg { position: absolute; right: 2.5vw; top: 7vh; height: 100vh; width: auto; filter: drop-shadow(0 0 16px rgba(255, 227, 142, 0.3)); }
+    :root { --side: clamp(190px, 17vw, 320px); }
+    .vg-signwrap { position: absolute; right: 2vw; top: 7vh; bottom: 0; width: var(--side); display: flex; flex-direction: column; align-items: center; filter: drop-shadow(0 0 16px rgba(255, 227, 142, 0.3)); }
+    .vg-signsvg { width: 100%; height: auto; flex: none; }
+    .vg-pole { flex: 1; width: 4.4%; min-width: 9px; margin-top: -3%; background: linear-gradient(90deg, #3a3548, #7d7890, #2a2636); }
     .vg-bulb { fill: #fff3b0; animation: vgBulb 1.2s steps(2, end) infinite; }
     .vg-car { position: absolute; bottom: -1vh; height: 66vh; width: auto; left: 50%; transform: translateX(-50%); }
     .vg-tl { animation: vgTail 1.3s ease-in-out infinite; }
@@ -173,7 +176,7 @@
     @keyframes vgTail { 0%, 40% { opacity: 1; } 50%, 90% { opacity: 0.1; } 100% { opacity: 1; } }
     @keyframes vgRoll { from { transform: translate(0, 0) scale(0.05); opacity: 0; } 8% { opacity: 1; } to { transform: translate(var(--dx), var(--dy)) scale(1.5); opacity: 1; } }
     @media (min-width: 1100px) { .vg-car { left: calc((100vw - 400px) / 2); } }
-    @media (max-width: 1099px) { .vg-signsvg { display: none; } }
+    @media (max-width: 1099px) { .vg-signwrap { display: none; } }
     @media (prefers-reduced-motion: reduce) { .vegas-scene * { animation: none !important; } }
 
     body, button, input { font-family: "Lobster Two", "Segoe Script", "Brush Script MT", cursive, system-ui, sans-serif; }
@@ -328,14 +331,13 @@
       for (let i = 0; i <= 16; i++) { const x = 12 + 336 * i / 16; bulbs += bulb(x, 30, i) + bulb(x, 152, i + 1); }
       for (let j = 1; j < 5; j++) { const y = 30 + 122 * j / 5; bulbs += bulb(12, y, j) + bulb(348, y, j + 1); }
       const T = `text-anchor="middle" font-family="Georgia,'Times New Roman',serif" font-weight="700"`;
-      const sign = `<svg class="vg-signsvg" viewBox="0 0 360 760" aria-hidden="true"><defs><linearGradient id="vgPole" x1="0" x2="1"><stop offset="0" stop-color="#3a3548"/><stop offset=".5" stop-color="#7d7890"/><stop offset="1" stop-color="#2a2636"/></linearGradient><filter id="vgGlow"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
-        <rect x="172" y="154" width="16" height="610" fill="url(#vgPole)"/><rect x="160" y="150" width="40" height="14" rx="4" fill="#4a4560"/>
+      const sign = `<div class="vg-signwrap"><svg class="vg-signsvg" viewBox="0 0 360 170" aria-hidden="true"><defs><filter id="vgGlow"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
         <rect x="8" y="24" width="344" height="132" rx="26" fill="#0b2a35" stroke="#fff" stroke-width="4"/>
         <rect x="20" y="36" width="320" height="108" rx="18" fill="none" stroke="#ffe38e" stroke-width="1.6" stroke-dasharray="6 5"/>
         <text x="180" y="74" ${T} font-size="34" font-style="italic" fill="#ff5a73" textLength="200" lengthAdjust="spacingAndGlyphs" filter="url(#vgGlow)">Welcome To</text>
         <text x="180" y="113" ${T} font-size="30" fill="#fff" textLength="270" lengthAdjust="spacingAndGlyphs">Fabulous Las Vegas</text>
         <text x="180" y="134" ${T} font-size="13" fill="#ffe38e" textLength="84" lengthAdjust="spacingAndGlyphs">NEVADA</text>
-        <polygon class="vg-bulb" points="180,0 185,13 199,13 188,21 192,34 180,26 168,34 172,21 161,13 175,13"/>${bulbs}</svg>`;
+        <polygon class="vg-bulb" points="180,0 185,13 199,13 188,21 192,34 180,26 168,34 172,21 161,13 175,13"/>${bulbs}</svg><div class="vg-pole"></div></div>`;
       // ---- Parked car, seen from behind ----
       const car = `<svg class="vg-car" viewBox="0 0 700 560" aria-hidden="true"><defs>
         <linearGradient id="vgcBody" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a3350"/><stop offset=".45" stop-color="#151a2e"/><stop offset="1" stop-color="#080a14"/></linearGradient>
