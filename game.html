@@ -1694,6 +1694,23 @@
     .panel-x:hover { filter: brightness(1.2); }
     #settings-panel { right: auto; left: calc(50% - 215px); top: 90px; width: min(430px, calc(100vw - 32px)); }
 
+    /* ===== Admin console ===== */
+    .admin-panel { display: grid; gap: 0.7rem; max-width: 920px; margin: 0 auto; width: 100%; }
+    .admin-head { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
+    .admin-head h2 { margin: 0; color: var(--gold-light); font-size: 1.8rem; }
+    .admin-tools { display: flex; gap: 0.5rem; }
+    .admin-tools input { width: 220px; }
+    .admin-table-wrap { max-height: calc(100vh - 270px); overflow: auto; border: 1px solid var(--border); border-radius: 12px; }
+    .admin-table { width: 100%; border-collapse: collapse; font-size: 1rem; }
+    .admin-table th { position: sticky; top: 0; background: #14101f; color: var(--gold-light); text-align: left; padding: 0.5rem 0.7rem; }
+    .admin-table td { padding: 0.4rem 0.7rem; border-top: 1px solid var(--border); }
+    .admin-table tr.is-deleted td { opacity: 0.45; font-style: italic; }
+    .admin-actions { display: flex; gap: 0.35rem; justify-content: flex-end; }
+    .admin-btn { padding: 0.25rem 0.6rem; font-size: 0.9rem; }
+    html.is-admin .vegas-scene, html.is-admin .falling-bg, html.is-admin #leaderboard, html.is-admin #settings-btn, html.is-admin #lobby-bar,
+    html.is-admin #chip-bar, html.is-admin #cheat-panel, html.is-admin #settings-panel { display: none !important; }
+    html.is-admin body { background: #0b0914; }
+
     /* ===== Roulette ===== */
     #view-roulette { max-height: calc(100vh - 100px); overflow-y: auto; scrollbar-width: none; }
     #view-roulette::-webkit-scrollbar { display: none; }
@@ -2002,6 +2019,19 @@
         </button>
       </div>
         <button id="lobby-right" class="lobby-edge lobby-edge--r" type="button" aria-label="Scroll games right"><span class="lobby-arrow">&rsaquo;</span></button>
+      </div>
+    </section>
+
+    <!-- ADMIN VIEW -->
+    <section id="view-admin" class="view hidden">
+      <div class="table-panel admin-panel">
+        <div class="admin-head">
+          <h2>Admin Console</h2>
+          <div class="admin-tools"><input id="admin-search" class="wager-input" type="text" placeholder="Search username..." /><button id="admin-refresh" class="btn btn--ghost" type="button">Refresh</button></div>
+        </div>
+        <p id="admin-count" class="settings-sub"></p>
+        <div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>#</th><th>Username</th><th>Chips</th><th>Joined</th><th></th></tr></thead><tbody id="admin-rows"></tbody></table></div>
+        <p id="admin-msg" class="auth-msg"></p>
       </div>
     </section>
 
@@ -2665,6 +2695,7 @@
     }
 
     function beginSession(res) {
+      if (res.admin) { enterAdmin(); return; }
       const profile = res.profile || {};
       $a("user-tag").textContent = res.name;
       if (profile.claimed || profile.chips > 0) {
@@ -2672,6 +2703,7 @@
         $a("claim-modal").classList.add("hidden");
       }
       window.VCG_USER = res.name;
+      watchOwn(profile);
 
       const backdrop = $a("auth-backdrop");
       backdrop.classList.add("is-authenticated");
@@ -2693,6 +2725,7 @@
       const name = $a("auth-user").value.trim();
       const pass = $a("auth-pass").value;
       if (!/^[A-Za-z0-9_]{3,16}$/.test(name)) { msg.textContent = "Username: 3-16 letters, numbers or underscores."; return; }
+      if (authMode === "register") { const bad = nameProblem(name); if (bad) { msg.textContent = bad; return; } }
       if (pass.length < 6) { msg.textContent = "Password must be at least 6 characters."; return; }
       if (authMode === "register" && pass !== $a("auth-pass2").value) { msg.textContent = "Passwords don't match."; return; }
       if (!window.vcgCloud) { msg.textContent = "Still connecting. Try again in a second."; return; }
@@ -2763,7 +2796,7 @@
     }, 6000);
 
     // --- SMOOTH VIEW SWITCHING ---
-    const ALL_VIEWS = ["home", "blackjack", "war", "holdem", "roulette", "slots", "bingo", "mahjong"];
+    const ALL_VIEWS = ["home", "blackjack", "war", "holdem", "roulette", "slots", "bingo", "mahjong", "admin"];
     let currentView = "home";
     let viewSwitching = false;
 
@@ -4560,15 +4593,120 @@
       run: async (pass) => {
         if (!pass) throw new Error("Enter your password to confirm.");
         const name = window.VCG_USER; window.VCG_USER = null;
-        try { await window.vcgCloud.deleteAccount(pass); } catch (e) { window.VCG_USER = name; throw e; }
+        try { await window.vcgCloud.deleteAccount(pass, name); } catch (e) { window.VCG_USER = name; throw e; }
         $a("logout-btn").click();
       }
     }));
 </script>
   <script>
+    // ===== Username filter =====
+    const BAD_SUB = "shpx fuvg ovgpu phagl phagf juber fyhg avtt sntt ergneq chffl nffubyr onfgneq uvgyre cravf intvan qvyqb wvmm oybjwbo unaqwbo betnfz znfgheong zbyrfg phzfubg ohxxnxr uragnv cbea jnaxre obyybpx fpebghz qbhpur wnpxnff qhzonff crqbcuvyr zbgures".replace(/[a-z]/g, (c) => String.fromCharCode((c.charCodeAt(0) - 97 + 13) % 26 + 97)).split(" ");
+    const BAD_TOK = "phag nff qvpx pbpx phz snt encr anmv xxx pbba tbbx fcvp xvxr cnxv qlxr gvgf gjng jnax pyvg zvys frk ahqr nahf crqb cvff genaal jube ornare jrgonpx obbo cevpx vaprfg puvax avt fcrez".replace(/[a-z]/g, (c) => String.fromCharCode((c.charCodeAt(0) - 97 + 13) % 26 + 97)).split(" ");
+    const RESERVED_NAMES = ["admin", "administrator", "moderator", "mod", "owner", "staff", "support", "system", "vcg", "official", "root", "casino", "dealer", "house"];
+    function nameProblem(raw) {
+      const low = raw.toLowerCase(), leet = { 0: "o", 1: "i", 3: "e", 4: "a", 5: "s", 7: "t", 8: "b" };
+      const norm = (s) => s.replace(/[0134578]/g, (c) => leet[c]);
+      const sq = (s) => s.replace(/(.)\1+/g, "$1");
+      if (RESERVED_NAMES.includes(low.replace(/[0-9_]/g, ""))) return "That name is reserved. Please pick another.";
+      const joined = norm(low).replace(/_/g, ""), joinedSq = sq(joined);
+      const tokens = [];
+      low.split("_").forEach((t) => { tokens.push(sq(norm(t).replace(/^[0-9]+|[0-9]+$/g, ""))); tokens.push(sq(norm(t.replace(/^[0-9]+|[0-9]+$/g, "")))); tokens.push(norm(t).replace(/^[0-9]+|[0-9]+$/g, "")); });
+      const msg = "That username isn't allowed. Please pick something else.";
+      for (const w of BAD_SUB) if (joined.includes(w) || (sq(w).length >= 4 && joinedSq.includes(sq(w)))) return msg;
+      for (const w of BAD_TOK) if (tokens.some((t) => t === w || (sq(w) === w && sq(t) === w))) return msg;
+      return "";
+    }
+
+    // ===== Confirm popup (can ask for a password or some text) =====
+    function openConfirm(o) {
+      const m = $a("confirm-modal"), inp = $a("cf-pass");
+      const f = o.field || (o.password ? { type: "password", placeholder: "Your password" } : null);
+      $a("cf-title").textContent = o.title; $a("cf-text").textContent = o.text; $a("cf-ok").textContent = o.ok;
+      inp.classList.toggle("hidden", !f);
+      if (f) { inp.type = f.type; inp.placeholder = f.placeholder || ""; inp.value = f.value || ""; inp.autocomplete = f.type === "password" ? "current-password" : "off"; }
+      $a("cf-err").textContent = "";
+      m.classList.remove("hidden");
+      if (f) setTimeout(() => inp.focus(), 50);
+      inp.onkeydown = (e) => { if (e.key === "Enter") $a("cf-ok").click(); };
+      $a("cf-cancel").onclick = () => m.classList.add("hidden");
+      $a("cf-ok").onclick = async () => {
+        $a("cf-ok").disabled = true;
+        try { await o.run(inp.value); m.classList.add("hidden"); }
+        catch (e) { $a("cf-err").textContent = (e && e.message) || "Something went wrong."; }
+        $a("cf-ok").disabled = false;
+      };
+    }
+
+    // ===== Live updates for a normal player (admin renames / wipes / deletes) =====
+    let seenWipe = 0;
+    function watchOwn(profile) {
+      seenWipe = (profile && profile.wipedAt) || 0;
+      if (!window.vcgCloud || !window.vcgCloud.watch) return;
+      window.vcgCloud.watch((d) => {
+        if (!d || !window.VCG_USER) return;
+        if (d.deleted) { window.VCG_USER = null; alert("An admin deleted this account."); $a("logout-btn").click(); return; }
+        if (d.name && d.name !== window.VCG_USER) { window.VCG_USER = d.name; $a("user-tag").textContent = d.name; }
+        if (d.wipedAt && d.wipedAt !== seenWipe) { seenWipe = d.wipedAt; updateChips(d.chips || 0); $a("claim-modal").classList.remove("hidden", "closing"); }
+      });
+    }
+
+    // ===== Admin console =====
+    let adminData = [];
+    function enterAdmin() {
+      window.VCG_USER = null;
+      document.documentElement.classList.add("is-admin");
+      $a("user-tag").textContent = "Admin";
+      $a("claim-modal").classList.add("hidden");
+      const backdrop = $a("auth-backdrop");
+      backdrop.classList.add("is-authenticated");
+      setTimeout(() => backdrop.classList.add("hidden"), 380);
+      switchView("admin");
+      adminRefresh();
+    }
+    async function adminRefresh() {
+      const msg = $a("admin-msg");
+      msg.textContent = "Loading accounts...";
+      try { adminData = await window.vcgCloud.adminList(); msg.textContent = ""; }
+      catch (e) { msg.textContent = "Couldn't load the accounts. Check that the Firestore rules for the admin are published."; return; }
+      adminRender();
+    }
+    function adminRender() {
+      const q = $a("admin-search").value.trim().toLowerCase();
+      const rows = adminData.filter((p) => !q || (p.name || "").toLowerCase().includes(q)).sort((a, b) => (b.chips || 0) - (a.chips || 0));
+      const active = adminData.filter((p) => !p.deleted).length;
+      $a("admin-count").textContent = active + " active account" + (active === 1 ? "" : "s") + (adminData.length > active ? " (" + (adminData.length - active) + " deleted)" : "");
+      const tb = $a("admin-rows"); tb.textContent = "";
+      rows.forEach((p, i) => {
+        const tr = document.createElement("tr");
+        if (p.deleted) tr.className = "is-deleted";
+        [i + 1, (p.name || "?") + (p.deleted ? " (deleted)" : ""), "$" + formatChipDisplay(p.chips || 0), p.created ? new Date(p.created).toLocaleDateString() : "-"].forEach((t) => { const td = document.createElement("td"); td.textContent = t; tr.appendChild(td); });
+        const act = document.createElement("td"); act.className = "admin-actions";
+        if (!p.deleted) [["Rename", "rename"], ["Wipe", "wipe"], ["Delete", "del"]].forEach((a) => {
+          const b = document.createElement("button"); b.type = "button"; b.className = "btn btn--ghost admin-btn" + (a[1] === "del" ? " btn--danger" : ""); b.textContent = a[0];
+          b.addEventListener("click", () => adminAct(a[1], p)); act.appendChild(b);
+        });
+        tr.appendChild(act); tb.appendChild(tr);
+      });
+    }
+    function adminAct(kind, p) {
+      if (kind === "wipe") openConfirm({ title: "Wipe " + p.name + "?", ok: "Wipe", text: "Sets their chips to $0 and brings back the $1,000 welcome bonus.", run: async () => { await window.vcgCloud.adminWipe(p.uid); await adminRefresh(); } });
+      else if (kind === "del") openConfirm({ title: "Delete " + p.name + "?", ok: "Delete", text: "Removes their progress and locks the account. The username becomes free again.", run: async () => { await window.vcgCloud.adminDelete(p); await adminRefresh(); } });
+      else openConfirm({ title: "Rename " + p.name, ok: "Rename", text: "New username (3-16 letters, numbers or underscores):", field: { type: "text", placeholder: "New username", value: p.name },
+        run: async (v) => {
+          v = v.trim();
+          if (!/^[A-Za-z0-9_]{3,16}$/.test(v)) throw new Error("3-16 letters, numbers or underscores.");
+          const bad = nameProblem(v); if (bad) throw new Error(bad);
+          if (adminData.some((x) => x.uid !== p.uid && !x.deleted && (x.name || "").toLowerCase() === v.toLowerCase())) throw new Error("That username is already taken.");
+          await window.vcgCloud.adminRename(p, v); await adminRefresh();
+        } });
+    }
+    $a("admin-refresh").addEventListener("click", adminRefresh);
+    $a("admin-search").addEventListener("input", adminRender);
+  </script>
+  <script>
   (async () => {
     const V = "https://www.gstatic.com/firebasejs/10.12.2/";
-    const [{ initializeApp }, { getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, EmailAuthProvider, reauthenticateWithCredential, deleteUser }, { getFirestore, doc, getDoc, setDoc, collection, query, orderBy, limit, getDocs, deleteDoc }] = await Promise.all([
+    const [{ initializeApp }, { getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, EmailAuthProvider, reauthenticateWithCredential, deleteUser }, { getFirestore, doc, getDoc, setDoc, collection, query, orderBy, limit, getDocs, deleteDoc, updateDoc, onSnapshot }] = await Promise.all([
       import(V + "firebase-app.js"), import(V + "firebase-auth.js"), import(V + "firebase-firestore.js")
     ]);
 
@@ -4584,58 +4722,108 @@
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
     const db = getFirestore(app);
-    const emailFor = (name) => name.toLowerCase() + "@vcg.game";
+    const ADMIN_EMAIL = "admin@vcg.game";
+    let watchOff = null;
+    const sameCreds = (c) => c === "auth/invalid-credential" || c === "auth/wrong-password" || c === "auth/user-not-found" || c === "auth/invalid-login-credentials";
+    const fail = (code, msg) => { const e = new Error(msg || code); e.code = code; return e; };
 
-    async function loadProfile(user, fallbackName) {
+    async function loadProfile(user, typed) {
+      if (user.email === ADMIN_EMAIL) return { name: "Admin", admin: true, profile: {} };
       const ref = doc(db, "players", user.uid);
       const snap = await getDoc(ref);
-      if (snap.exists()) {
-        const d = snap.data();
-        return { name: d.name || fallbackName || user.email.split("@")[0], profile: { chips: d.chips || 0, claimed: !!d.claimed } };
+      let d = snap.exists() ? snap.data() : null;
+      if (d && d.deleted) { await signOut(auth); throw fail("vcg/deleted"); }
+      if (d && typed && (d.name || "").toLowerCase() !== typed.toLowerCase()) { await signOut(auth); throw fail("auth/invalid-credential"); }
+      if (!d) {
+        d = { name: typed || user.email.split("@")[0], chips: 0, claimed: false, email: user.email, created: Date.now() };
+        await setDoc(ref, d);
       }
-      const name = fallbackName || user.email.split("@")[0];
-      await setDoc(ref, { name, chips: 0, claimed: false });
-      return { name, profile: { chips: 0, claimed: false } };
+      try {
+        const key = d.name.toLowerCase(), m = await getDoc(doc(db, "usernames", key));
+        if (!m.exists()) await setDoc(doc(db, "usernames", key), { uid: user.uid, email: user.email });
+        if (!d.email) await setDoc(ref, { email: user.email }, { merge: true });
+      } catch (e) {}
+      return { name: d.name, profile: { chips: d.chips || 0, claimed: !!d.claimed, wipedAt: d.wipedAt || 0 } };
     }
 
     window.vcgCloud = {
       async register(name, pass) {
-        const cred = await createUserWithEmailAndPassword(auth, emailFor(name), pass);
-        await setDoc(doc(db, "players", cred.user.uid), { name, chips: 0, claimed: false });
-        return { name, profile: { chips: 0, claimed: false } };
+        const key = name.toLowerCase();
+        if ((await getDoc(doc(db, "usernames", key))).exists()) throw fail("auth/email-already-in-use");
+        const email = "u" + Array.from(crypto.getRandomValues(new Uint8Array(9)), (b) => (b % 36).toString(36)).join("") + "@vcg.game";
+        const cred = await createUserWithEmailAndPassword(auth, email, pass);
+        try { await setDoc(doc(db, "usernames", key), { uid: cred.user.uid, email }); }
+        catch (e) { try { await deleteUser(cred.user); } catch (x) {} throw fail("auth/email-already-in-use"); }
+        await setDoc(doc(db, "players", cred.user.uid), { name, chips: 0, claimed: false, email, created: Date.now() });
+        return { name, profile: { chips: 0, claimed: false, wipedAt: 0 } };
       },
       async login(name, pass) {
-        const cred = await signInWithEmailAndPassword(auth, emailFor(name), pass);
+        const key = name.toLowerCase(), legacy = key + "@vcg.game";
+        let mapped = null;
+        try { const m = await getDoc(doc(db, "usernames", key)); if (m.exists()) mapped = m.data().email; } catch (e) {}
+        let cred;
+        try { cred = await signInWithEmailAndPassword(auth, mapped || legacy, pass); }
+        catch (e) {
+          if (mapped && mapped !== legacy && sameCreds(e && e.code)) cred = await signInWithEmailAndPassword(auth, legacy, pass);
+          else throw e;
+        }
         return loadProfile(cred.user, name);
       },
-      async logout() { await signOut(auth); },
+      async logout() { if (watchOff) { watchOff(); watchOff = null; } await signOut(auth); },
       saveProfile(data) {
         if (!auth.currentUser) return;
         setDoc(doc(db, "players", auth.currentUser.uid), Object.assign({}, data, { updated: Date.now() }), { merge: true })
           .then(() => window.vcgSaveStatus && window.vcgSaveStatus(true))
           .catch((e) => { console.error("Save failed", e); window.vcgSaveStatus && window.vcgSaveStatus(false); });
       },
-      async deleteAccount(pass) {
+      watch(cb) {
+        if (watchOff) { watchOff(); watchOff = null; }
+        if (!auth.currentUser) return;
+        watchOff = onSnapshot(doc(db, "players", auth.currentUser.uid), (s) => cb(s.exists() ? s.data() : null), () => {});
+      },
+      async deleteAccount(pass, name) {
         const user = auth.currentUser;
         if (!user) throw new Error("You are not logged in.");
         try { await reauthenticateWithCredential(user, EmailAuthProvider.credential(user.email, pass)); }
         catch (e) { throw new Error("Wrong password."); }
+        if (watchOff) { watchOff(); watchOff = null; }
+        try { await deleteDoc(doc(db, "usernames", (name || "").toLowerCase())); } catch (e) {}
         await deleteDoc(doc(db, "players", user.uid));
         await deleteUser(user);
       },
       async topPlayers() {
-        const snap = await getDocs(query(collection(db, "players"), orderBy("chips", "desc"), limit(10)));
-        return snap.docs.map((d) => ({ name: d.data().name || "Player", chips: d.data().chips || 0 }));
+        const snap = await getDocs(query(collection(db, "players"), orderBy("chips", "desc"), limit(15)));
+        return snap.docs.map((d) => d.data()).filter((d) => !d.deleted).slice(0, 10).map((d) => ({ name: d.name || "Player", chips: d.chips || 0 }));
+      },
+      // ----- admin only (the Firestore rules check the admin email on the server) -----
+      async adminList() {
+        const snap = await getDocs(collection(db, "players"));
+        return snap.docs.map((d) => Object.assign({ uid: d.id }, d.data()));
+      },
+      async adminWipe(uid) { await updateDoc(doc(db, "players", uid), { chips: 0, claimed: false, wipedAt: Date.now() }); },
+      async adminDelete(p) {
+        const key = (p.name || "").toLowerCase();
+        try { const m = await getDoc(doc(db, "usernames", key)); if (m.exists() && m.data().uid === p.uid) await deleteDoc(doc(db, "usernames", key)); } catch (e) {}
+        await updateDoc(doc(db, "players", p.uid), { deleted: true, chips: 0, claimed: false, name: "deleted_" + p.uid.slice(0, 6), deletedAt: Date.now() });
+      },
+      async adminRename(p, newName) {
+        const nk = newName.toLowerCase(), ok = (p.name || "").toLowerCase();
+        if (nk !== ok && (await getDoc(doc(db, "usernames", nk))).exists()) throw new Error("That username is already taken.");
+        const email = p.email || ok + "@vcg.game";
+        await setDoc(doc(db, "usernames", nk), { uid: p.uid, email });
+        if (nk !== ok) { try { await deleteDoc(doc(db, "usernames", ok)); } catch (e) {} }
+        await updateDoc(doc(db, "players", p.uid), { name: newName, email });
       },
       friendlyError(e) {
         const c = (e && e.code) || "";
         if (c === "auth/email-already-in-use") return "That username is taken.";
-        if (c === "auth/invalid-credential" || c === "auth/wrong-password" || c === "auth/user-not-found" || c === "auth/invalid-login-credentials") return "Wrong username or password.";
+        if (c === "vcg/deleted") return "This account was deleted by an admin.";
+        if (sameCreds(c)) return "Wrong username or password.";
         if (c === "auth/too-many-requests") return "Too many tries. Wait a minute and try again.";
         if (c === "auth/operation-not-allowed") return "Email/Password login isn't turned on in Firebase yet.";
         if (c === "auth/network-request-failed") return "Network problem. Check your connection.";
         if (c === "permission-denied" || c === "failed-precondition" || c === "unavailable") return "Couldn't reach the database. Check that Firestore is created and its rules are published.";
-        return "Something went wrong (" + (c || "unknown") + ").";
+        return (e && e.message && !c) ? e.message : "Something went wrong (" + (c || "unknown") + ").";
       }
     };
 
